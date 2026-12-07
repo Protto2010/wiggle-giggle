@@ -1,0 +1,10 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Git plugin: editor-only native binaries (~41 MB), install per machine
+/godot-git-plugin-v3.3.0/
+/addons/godot-git-plugin/
+
+# OS junk
+.DS_Store
