@@ -1,7 +1,15 @@
 [gd_scene format=3 uid="uid://b5myhbv8ntedf"]
 
-[node name="Node2D" type="Node2D" unique_id=1160537423]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h40dc"]
 
-[node name="This is a test node" type="Node3D" parent="." unique_id=361332137]
+[sub_resource type="SpriteFrames" id="SpriteFrames_nhdnx"]
 
-[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=324052762]
+[node name="Node2D" type="Node2D" unique_id=1181123359]
+
+[node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=496839225]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=968871295]
+shape = SubResource("RectangleShape2D_h40dc")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D/CollisionShape2D" unique_id=1882365185]
+sprite_frames = SubResource("SpriteFrames_nhdnx")
