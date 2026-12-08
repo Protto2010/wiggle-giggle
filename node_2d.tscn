@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://b5myhbv8ntedf"]
 
+[ext_resource type="Script" uid="uid://cim1jfbhmm05x" path="res://Assets/Scripts/Charmovement.gd" id="1_epypp"]
 [ext_resource type="Texture2D" uid="uid://bu2ajp5et2g4d" path="res://Assets/Sprites/sheet.png" id="1_wtcfe"]
 [ext_resource type="Script" uid="uid://dedtb60rv0786" path="res://Assets/Scripts/animated_sprite_2d.gd" id="2_0e48y"]
 
@@ -30,6 +31,9 @@ animations = [{
 [node name="Node2D" type="Node2D" unique_id=1181123359]
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=496839225]
+scale = Vector2(1, 1.0041621)
+motion_mode = 1
+script = ExtResource("1_epypp")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=968871295]
 shape = SubResource("RectangleShape2D_h40dc")
