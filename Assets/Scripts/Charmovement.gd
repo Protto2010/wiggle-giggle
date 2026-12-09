@@ -4,9 +4,9 @@ const ACCEL := 6000.0
 const FRICTION := 2000.0
 const SPEED = 50
 var speed = SPEED * 10
-
-@onready var Head: AnimatedSprite2D = $AnimatedSprite2D
 #use speed instead of SPEED :)
+@onready var Head: AnimatedSprite2D = $AnimatedSprite2D
+
 
 func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
