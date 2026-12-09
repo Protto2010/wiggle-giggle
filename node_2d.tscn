@@ -15,15 +15,15 @@ region = Rect2(1280, 0, 1280, 720)
 [sub_resource type="SpriteFrames" id="SpriteFrames_y32ns"]
 animations = [{
 "frames": [{
-"duration": 1.0,
+"duration": 4.0,
 "texture": SubResource("AtlasTexture_0e48y")
 }, {
-"duration": 1.0,
+"duration": 4.0,
 "texture": SubResource("AtlasTexture_epypp")
 }],
 "loop": 1,
 "name": &"default",
-"speed": 5.0
+"speed": 8.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h40dc"]

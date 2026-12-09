@@ -97,7 +97,17 @@ static func _fail(trace: String, out: String, fallback: String) -> Dictionary:
 	return {"ok": false, "message": why if why != "" else fallback, "log": trace}
 
 
-## Merge the server's changes in. Returns {ok, message, log, changed_files: bool}.
+## res:// paths of the files that differ between two commits.
+static func _changed_between(before: String, after: String) -> PackedStringArray:
+	var paths: PackedStringArray = []
+	if before != after:
+		var d := run(["-c", "core.quotepath=false", "diff", "--name-only", "--relative", before, after])
+		for line in d.out.split("\n", false):
+			paths.append("res://" + line.strip_edges())
+	return paths
+
+
+## Merge the server's changes in. Returns {ok, message, log, changed_files: PackedStringArray}.
 static func pull() -> Dictionary:
 	var trace := ""
 	var before: String = run(["rev-parse", "HEAD"]).out
@@ -111,7 +121,7 @@ static func pull() -> Dictionary:
 		return _fail(trace, r.out, "Pull failed. Details below.")
 	run(["lfs", "pull"])
 	var after: String = run(["rev-parse", "HEAD"]).out
-	return {"ok": true, "log": trace, "changed_files": before != after,
+	return {"ok": true, "log": trace, "changed_files": _changed_between(before, after),
 		"message": "Got the latest changes." if before != after else "Already up to date."}
 
 
@@ -145,7 +155,9 @@ static func push(message: String) -> Dictionary:
 	var u := run(["push"])
 	trace += "$ git push\n" + u.out + "\n"
 	if u.code != 0:
-		return _fail(trace, u.out, "Push failed. Your work is committed on this computer. Details below.")
+		var failed := _fail(trace, u.out, "Push failed. Your work is committed on this computer. Details below.")
+		failed.changed_files = p.changed_files  # the merge before it still changed files
+		return failed
 	if u.out.contains("Everything up-to-date") and not committed:
-		return {"ok": true, "log": trace, "changed_files": p.get("changed_files", false), "message": "Nothing new to send. " + p.message}
-	return {"ok": true, "log": trace, "changed_files": p.get("changed_files", false), "message": "Sent! Everyone can Pull your work now."}
+		return {"ok": true, "log": trace, "changed_files": p.changed_files, "message": "Nothing new to send. " + p.message}
+	return {"ok": true, "log": trace, "changed_files": p.changed_files, "message": "Sent! Everyone can Pull your work now."}
