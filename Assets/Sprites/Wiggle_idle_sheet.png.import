@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bu2ajp5et2g4d"
-path="res://.godot/imported/sheet.png-33aafe463c10df96e75eb8a185d0aae2.ctex"
+path="res://.godot/imported/Wiggle_idle_sheet.png-d786eb72d466f108fe6f6b96701a6b92.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Sprites/sheet.png"
-dest_files=["res://.godot/imported/sheet.png-33aafe463c10df96e75eb8a185d0aae2.ctex"]
+source_file="res://Assets/Sprites/Wiggle_idle_sheet.png"
+dest_files=["res://.godot/imported/Wiggle_idle_sheet.png-d786eb72d466f108fe6f6b96701a6b92.ctex"]
 
 [params]
 
