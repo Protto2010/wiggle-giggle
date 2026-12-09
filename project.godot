@@ -13,7 +13,7 @@ config_version=5
 config/name="Game Jam"
 run/main_scene="uid://b5myhbv8ntedf"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-boot_splash/bg_color=Color(0.02881659, 0.15923163, 0.19423825, 1)
+boot_splash/bg_color=Color(0.3905907, 0.8010463, 0.9185956, 1)
 config/icon="res://icon.svg"
 
 [display]
