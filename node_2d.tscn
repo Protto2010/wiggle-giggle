@@ -1,32 +1,15 @@
 [gd_scene format=3 uid="uid://b5myhbv8ntedf"]
 
 [ext_resource type="Script" uid="uid://cim1jfbhmm05x" path="res://Assets/Scripts/Charmovement.gd" id="1_epypp"]
-[ext_resource type="Texture2D" uid="uid://bu2ajp5et2g4d" path="res://Assets/Sprites/Wiggle-Idle.png" id="1_wtcfe"]
-[ext_resource type="Script" uid="uid://dedtb60rv0786" path="res://Assets/Scripts/animated_sprite_2d.gd" id="2_0e48y"]
+[ext_resource type="SpriteFrames" uid="uid://bxr7rkhqyx337" path="res://Assets/Animations/Wiggle-idle.tres" id="2_0e48y"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_0e48y"]
-atlas = ExtResource("1_wtcfe")
-region = Rect2(0, 0, 1280, 720)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_epypp"]
-atlas = ExtResource("1_wtcfe")
-region = Rect2(1280, 0, 1280, 720)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_y32ns"]
-animations = [{
-"frames": [{
-"duration": 4.0,
-"texture": SubResource("AtlasTexture_0e48y")
-}, {
-"duration": 4.0,
-"texture": SubResource("AtlasTexture_epypp")
-}],
-"loop": 1,
-"name": &"Wiggle-Idle",
-"speed": 8.0
-}]
+[sub_resource type="GDScript" id="GDScript_0e48y"]
+script/source = "extends AnimatedSprite2D
+	
+"
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h40dc"]
+size = Vector2(15.000002, 20.502903)
 
 [node name="Node2D" type="Node2D" unique_id=1181123359]
 
@@ -36,10 +19,14 @@ motion_mode = 1
 script = ExtResource("1_epypp")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=1882365185]
-scale = Vector2(0.32000303, 0.320003)
-sprite_frames = SubResource("SpriteFrames_y32ns")
+position = Vector2(-1.9073486e-06, 0)
+scale = Vector2(0.21321952, 0.21321948)
+sprite_frames = ExtResource("2_0e48y")
 animation = &"Wiggle-Idle"
-script = ExtResource("2_0e48y")
+frame_progress = 0.3655587
+script = SubResource("GDScript_0e48y")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=968871295]
+position = Vector2(-3, 0)
+scale = Vector2(6.799999, 6.799999)
 shape = SubResource("RectangleShape2D_h40dc")
