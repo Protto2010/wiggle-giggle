@@ -4,8 +4,6 @@
 [ext_resource type="Texture2D" uid="uid://bu2ajp5et2g4d" path="res://Assets/Sprites/sheet.png" id="1_wtcfe"]
 [ext_resource type="Script" uid="uid://dedtb60rv0786" path="res://Assets/Scripts/animated_sprite_2d.gd" id="2_0e48y"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_h40dc"]
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_0e48y"]
 atlas = ExtResource("1_wtcfe")
 region = Rect2(0, 0, 1280, 720)
@@ -28,6 +26,8 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h40dc"]
+
 [node name="Node2D" type="Node2D" unique_id=1181123359]
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=496839225]
@@ -35,12 +35,12 @@ scale = Vector2(1, 1.0041621)
 motion_mode = 1
 script = ExtResource("1_epypp")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=968871295]
-shape = SubResource("RectangleShape2D_h40dc")
-
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D/CollisionShape2D" unique_id=1882365185]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=1882365185]
 position = Vector2(230, 311)
-scale = Vector2(0.32000303, 0.32000303)
+scale = Vector2(0.32000303, 0.320003)
 sprite_frames = SubResource("SpriteFrames_y32ns")
 frame_progress = 0.16886988
 script = ExtResource("2_0e48y")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=968871295]
+shape = SubResource("RectangleShape2D_h40dc")
