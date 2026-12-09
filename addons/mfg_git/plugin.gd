@@ -68,6 +68,7 @@ func _enter_tree() -> void:
 	_push_dialog.register_text_enter(_msg_edit)
 	_push_dialog.confirmed.connect(_do_push)
 	EditorInterface.get_base_control().add_child(_push_dialog)
+	_files_label.size.x = box.custom_minimum_size.x  # or the first popup is taller than the screen
 
 	# Result dialog for errors (successes use a toast).
 	_result_dialog = AcceptDialog.new()
@@ -82,6 +83,7 @@ func _enter_tree() -> void:
 	rbox.add_child(_result_log)
 	_result_dialog.add_child(rbox)
 	EditorInterface.get_base_control().add_child(_result_dialog)
+	_result_text.size.x = rbox.custom_minimum_size.x
 
 	_timer = Timer.new()
 	_timer.wait_time = 20.0
@@ -131,10 +133,15 @@ func _set_busy(on: bool, what: String = "") -> void:
 		_status.text = what
 
 
+func _save_all() -> void:
+	EditorInterface.save_all_scenes()
+	EditorInterface.get_script_editor().save_all_scripts()
+
+
 func _on_pull() -> void:
 	if _busy:
 		return
-	EditorInterface.save_all_scenes()
+	_save_all()
 	_set_busy(true, "Pulling...")
 	_run_in_thread(func(): return GitOps.pull())
 
@@ -142,7 +149,7 @@ func _on_pull() -> void:
 func _on_push() -> void:
 	if _busy:
 		return
-	EditorInterface.save_all_scenes()
+	_save_all()
 	var st := GitOps.status()
 	if not st.get("ok", false):
 		_show_result({"ok": false, "message": "This folder isn't a git project.", "log": str(st.get("error", ""))})
@@ -185,20 +192,71 @@ func _finish(result: Dictionary) -> void:
 	if _thread:
 		_thread.wait_to_finish()
 		_thread = null
+	var changed: PackedStringArray = result.get("changed_files", PackedStringArray())
+	if not changed.is_empty():
+		result.todo = await _load_changes(changed)
 	_set_busy(false)
-	if result.get("changed_files", false):
-		EditorInterface.get_resource_filesystem().scan()
 	_show_result(result)
 	_refresh_status()
 
 
+## Godot keeps open scenes and scripts in memory. Without this, the next save would put the
+## old versions back over the ones that just came in.
+## Returns what the user still has to do by hand, or "".
+func _load_changes(changed: PackedStringArray) -> String:
+	await _wait_for_import()
+	EditorInterface.get_resource_filesystem().scan_sources()
+	await _wait_for_import()  # a scene can't load until the art it uses is imported
+
+	# Scripts before scenes: a scene loaded with an old script loses its new exported values.
+	var reopen_project := false
+	var refresh_tabs := true
+	for path in changed:
+		if path == "res://project.godot" or path.begins_with("res://addons/"):
+			reopen_project = true  # already in use, so they can't be swapped safely
+			if path.begins_with("res://addons/mfg_git/"):
+				refresh_tabs = false  # reloading this script would stop it halfway through
+		elif path.get_extension() == "gd" and ResourceLoader.has_cached(path) and FileAccess.file_exists(path):
+			var script: GDScript = load(path)
+			script.source_code = FileAccess.get_file_as_string(path)
+			script.reload(true)
+	if refresh_tabs:
+		EditorInterface.get_script_editor().reload_open_files()
+
+	var edited: PackedStringArray = []
+	var unsaved := EditorInterface.get_unsaved_scenes()
+	for path in EditorInterface.get_open_scenes():
+		if path in changed and FileAccess.file_exists(path):
+			if path in unsaved:
+				edited.append(path.get_file())
+			else:
+				EditorInterface.reload_scene_from_path(path)
+
+	var todo: PackedStringArray = []
+	if not edited.is_empty():
+		todo.append("Someone else changed %s, and you edited it while this was running, so it wasn't reloaded.\nChoose Scene > Reload Saved Scene now, then redo your last edit. If you save first, you'll overwrite their changes." % ", ".join(edited))
+	if reopen_project:
+		todo.append("Project settings or add-ons changed too. Choose Project > Reload Current Project to load them.\nIf you change a setting first, you'll overwrite theirs.")
+	return "\n\n".join(todo)
+
+
+func _wait_for_import() -> void:
+	var fs := EditorInterface.get_resource_filesystem()
+	var idle_frames := 0
+	while idle_frames < 5:  # one step can start a moment after another ends
+		await get_tree().process_frame
+		idle_frames = 0 if fs.is_scanning() or fs.is_importing() else idle_frames + 1
+
+
 func _show_result(result: Dictionary) -> void:
-	if result.get("ok", false):
+	var ok: bool = result.get("ok", false)
+	var todo: String = result.get("todo", "")
+	if ok and todo == "":
 		EditorInterface.get_editor_toaster().push_toast(str(result.message), EditorToaster.SEVERITY_INFO)
 		print("[MFG git] ", result.message)
 		return
-	_result_dialog.title = "Git: something went wrong"
-	_result_text.text = str(result.get("message", "Something went wrong."))
-	_result_log.text = str(result.get("log", ""))
+	_result_dialog.title = "Git: one more step" if ok else "Git: something went wrong"
+	_result_text.text = (str(result.get("message", "Something went wrong.")) + "\n\n" + todo).strip_edges()
+	_result_log.text = "" if ok else str(result.get("log", ""))
 	_result_log.visible = _result_log.text.strip_edges() != ""
 	_result_dialog.popup_centered()
