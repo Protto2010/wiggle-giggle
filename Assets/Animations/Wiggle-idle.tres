@@ -1,6 +1,6 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://bxr7rkhqyx337"]
 
-[ext_resource type="Texture2D" uid="uid://bu2ajp5et2g4d" path="res://Assets/Sprites/Wiggle-Idle.png" id="1_ct2t8"]
+[ext_resource type="Texture2D" uid="uid://bu2ajp5et2g4d" path="res://Assets/Sprites/Character/Head/Wiggle-Idle.png" id="1_ct2t8"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0e48y"]
 atlas = ExtResource("1_ct2t8")
@@ -9,6 +9,17 @@ region = Rect2(0, 0, 1280, 720)
 [sub_resource type="AtlasTexture" id="AtlasTexture_epypp"]
 atlas = ExtResource("1_ct2t8")
 region = Rect2(1280, 0, 1280, 720)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_y1731"]
+load_path = "res://.godot/imported/sheet.png-cd4259755d897afb4c541d67d2640083.ctex"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ovb37"]
+atlas = SubResource("CompressedTexture2D_y1731")
+region = Rect2(0, 0, 2560, 1440)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tv2xk"]
+atlas = SubResource("CompressedTexture2D_y1731")
+region = Rect2(0, 1440, 2560, 1440)
 
 [resource]
 animations = [{
@@ -22,4 +33,15 @@ animations = [{
 "loop": 1,
 "name": &"Wiggle-Idle",
 "speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ovb37")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tv2xk")
+}],
+"loop": 1,
+"name": &"Wiggle-TorsoHead-Idle",
+"speed": 5.0
 }]
