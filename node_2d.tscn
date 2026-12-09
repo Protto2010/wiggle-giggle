@@ -28,7 +28,7 @@ sources/0 = SubResource("TileSetAtlasSource_epypp")
 scale = Vector2(1, 1.0141834)
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=496839225]
-scale = Vector2(1, 1.0041621)
+scale = Vector2(0.47999865, 0.48199645)
 motion_mode = 1
 script = ExtResource("1_epypp")
 
@@ -38,7 +38,7 @@ position = Vector2(-1.9073486e-06, 0)
 scale = Vector2(0.21321952, 0.21321948)
 sprite_frames = ExtResource("2_0e48y")
 animation = &"Wiggle-Idle"
-frame_progress = 0.79782397
+frame_progress = 0.61165035
 script = SubResource("GDScript_0e48y")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=1824693122]
