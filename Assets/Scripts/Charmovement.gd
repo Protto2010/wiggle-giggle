@@ -1,4 +1,3 @@
-
 extends CharacterBody2D
 const ACCEL := 6000.0
 const FRICTION := 2000.0
