@@ -1,6 +1,6 @@
 extends CharacterBody2D
-const ACCEL := 6000
-const FRICTION := 2500.0
+const ACCEL := 6000.0
+const FRICTION := 2000.0
 const SPEED = 50
 var speed = SPEED * 10
 #use speed instead of SPEED :)
