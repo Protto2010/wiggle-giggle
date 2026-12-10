@@ -2,7 +2,8 @@ extends CharacterBody2D
 var ACCEL := 6000
 var FRICTION = 700
 var SPEED = 500
-var TURN_ACCEL := 1500
+var TURN_ACCEL := 1000
+var split_time = 1.5
 #use speed instead of SPEED :)
 @onready var Head: AnimatedSprite2D = $AnimatedSprite2D
 
@@ -28,17 +29,20 @@ func _physics_process(_delta: float) -> void:
 	
 	if direction != Vector2.ZERO:
 		var accel := ACCEL
-		if Input.is_action_pressed("split") and direction.dot(velocity) < 0:
-			accel = TURN_ACCEL
+		if split_time>0 and direction.dot(velocity.normalized()) < 0.9:
+			accel=TURN_ACCEL
 		velocity = velocity.move_toward(direction * SPEED, accel * _delta)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, FRICTION * _delta)
 	if Input.is_action_pressed("split"):
+		split_time= 1.5
 		SPEED = 900
 		ACCEL = 15000
 	if Input.is_action_just_released("split"):
 		SPEED = 500
 		ACCEL = 6000
+	else:
+		split_time= split_time-_delta
 
 	move_and_slide()
 	_animator()
