@@ -1,25 +1,51 @@
 extends CharacterBody2D
+var ACCEL := 6000
+var FRICTION = 700
+var SPEED = 500
+var TURN_ACCEL := 1000
+var split_time = 1.5
+#use speed instead of SPEED :)
+@onready var Head: AnimatedSprite2D = $AnimatedSprite2D
 
+#phase1 Keep distance from player
+#phase2 stand still(0.5s) and fire bullet
+#phase3 deploy a shield that hurts the player when interacted(2s)
 
-const SPEED = 300.0
-const JUMP_VELOCITY = -400.0
+func _ready() -> void:
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 
-
-func _physics_process(delta: float) -> void:
-	# Add the gravity.
-	if not is_on_floor():
-		velocity += get_gravity() * delta
-
-	# Handle jump.
-	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
-		velocity.y = JUMP_VELOCITY
-
-	# Get the input direction and handle the movement/deceleration.
-	# As good practice, you should replace UI actions with custom gameplay actions.
-	var direction := Input.get_axis("ui_left", "ui_right")
-	if direction:
-		velocity.x = direction * SPEED
+func _animator() -> void:
+	if Input.is_action_pressed("move_left"):
+		Head.play("Wiggle-Left")
+	elif Input.is_action_pressed("move_right"):
+		Head.play("Wiggle-Right")
+	elif Input.is_action_pressed("move_down"):
+		Head.play("Wiggle-Down")
+	elif Input.is_action_pressed("move_up"):
+		Head.play("Wiggle-Up")
 	else:
-		velocity.x = move_toward(velocity.x, 0, SPEED)
+		Head.play("Wiggle-Idle")
+
+func _physics_process(_delta: float) -> void:
+	
+	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	
+	if direction != Vector2.ZERO:
+		var accel := ACCEL
+		if split_time>0 and direction.dot(velocity.normalized()) < 0.9:
+			accel=TURN_ACCEL
+		velocity = velocity.move_toward(direction * SPEED, accel * _delta)
+	else:
+		velocity = velocity.move_toward(Vector2.ZERO, FRICTION * _delta)
+	if Input.is_action_pressed("split"):
+		split_time= 1.5
+		SPEED = 900
+		ACCEL = 15000
+	if Input.is_action_just_released("split"):
+		SPEED = 500
+		ACCEL = 6000
+	else:
+		split_time= split_time-_delta
 
 	move_and_slide()
+	_animator()
