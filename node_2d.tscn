@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" uid="uid://bdetfx1gydoet" path="res://Assets/Sprites/Floor/frame_00000.png" id="4_q6r6c"]
 [ext_resource type="Texture2D" uid="uid://cjrhvo7va043n" path="res://Assets/Sprites/Wall/frame_00000-2.png" id="6_d21ai"]
 [ext_resource type="Texture2D" uid="uid://cpr7qwt44i87s" path="res://Assets/Sprites/Wall/frame_00001.png" id="7_rj586"]
+[ext_resource type="Script" uid="uid://do72yqx4b0cw3" path="res://health.gd" id="8_4d7sh"]
+[ext_resource type="Texture2D" uid="uid://dwy25dtx14onk" path="res://Assets/Sprites/Hearts/full_heart.png" id="9_ir8iy"]
 
 [sub_resource type="GDScript" id="GDScript_0e48y"]
 script/source = "extends AnimatedSprite2D
@@ -3990,3 +3992,63 @@ shape = SubResource("RectangleShape2D_xqi7c")
 [node name="CollisionShape2D3" type="CollisionShape2D" parent="Area2D" unique_id=1604133038]
 position = Vector2(348.5, -1116.169)
 shape = SubResource("RectangleShape2D_rj747")
+
+[node name="2D_menu" type="CanvasLayer" parent="." unique_id=992876534]
+
+[node name="Health" type="Control" parent="2D_menu" unique_id=186905133]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("8_4d7sh")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="2D_menu/Health" unique_id=1593880252]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 406.0
+offset_bottom = 94.65744
+theme_override_constants/separation = 4
+
+[node name="Heart1" type="TextureRect" parent="2D_menu/Health/HBoxContainer" unique_id=672887086]
+layout_mode = 2
+texture = ExtResource("9_ir8iy")
+expand_mode = 3
+
+[node name="Heart2" type="TextureRect" parent="2D_menu/Health/HBoxContainer" unique_id=2004292875]
+layout_mode = 2
+texture = ExtResource("9_ir8iy")
+expand_mode = 3
+
+[node name="Heart3" type="TextureRect" parent="2D_menu/Health/HBoxContainer" unique_id=1515812765]
+layout_mode = 2
+texture = ExtResource("9_ir8iy")
+expand_mode = 3
+
+[node name="Heart4" type="TextureRect" parent="2D_menu/Health/HBoxContainer" unique_id=1574712162]
+layout_mode = 2
+texture = ExtResource("9_ir8iy")
+expand_mode = 3
+
+[node name="Heart5" type="TextureRect" parent="2D_menu/Health/HBoxContainer" unique_id=1260306420]
+layout_mode = 2
+texture = ExtResource("9_ir8iy")
+expand_mode = 3
+
+[node name="Damage" type="Button" parent="2D_menu/Health" unique_id=1815741760]
+layout_mode = 0
+offset_top = 88.0
+offset_right = 336.0
+offset_bottom = 184.0
+text = "Take damage"
+
+[node name="Heal" type="Button" parent="2D_menu/Health" unique_id=546058268]
+layout_mode = 0
+offset_left = -2.0
+offset_top = 212.0
+offset_right = 334.0
+offset_bottom = 308.0
+text = "Heal
+"
