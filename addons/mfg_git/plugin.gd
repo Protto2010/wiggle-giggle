@@ -19,6 +19,11 @@ var _result_log: TextEdit
 var _thread: Thread
 var _busy := false
 var _timer: Timer
+var _fetch_timer: Timer
+var _fetching := false
+var _conflict_dialog: ConfirmationDialog
+var _conflict_rows: VBoxContainer
+var _conflict_push_after := true
 
 
 func _enter_tree() -> void:
@@ -85,6 +90,32 @@ func _enter_tree() -> void:
 	EditorInterface.get_base_control().add_child(_result_dialog)
 	_result_text.size.x = rbox.custom_minimum_size.x
 
+	# Clash dialog: pick whose version of each file to keep.
+	_conflict_dialog = ConfirmationDialog.new()
+	_conflict_dialog.title = "You and someone else changed the same file"
+	_conflict_dialog.ok_button_text = "Keep these & Push"
+	_conflict_dialog.cancel_button_text = "Undo (change nothing)"
+	var cbox := VBoxContainer.new()
+	cbox.custom_minimum_size = Vector2(520, 0) * EditorInterface.get_editor_scale()
+	var ctext := Label.new()
+	ctext.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ctext.text = "Pick which version to keep for each file. Scenes can't be blended, so it's one or the other.\nNothing is lost: your version is also saved on the server as a backup branch first."
+	cbox.add_child(ctext)
+	_conflict_rows = VBoxContainer.new()
+	cbox.add_child(_conflict_rows)
+	_conflict_dialog.add_child(cbox)
+	_conflict_dialog.confirmed.connect(_do_resolve)
+	_conflict_dialog.canceled.connect(_do_abort)
+	EditorInterface.get_base_control().add_child(_conflict_dialog)
+	ctext.size.x = cbox.custom_minimum_size.x
+
+	_fetch_timer = Timer.new()
+	_fetch_timer.wait_time = 90.0
+	_fetch_timer.timeout.connect(_bg_fetch)
+	add_child(_fetch_timer)
+	_fetch_timer.start()
+	_bg_fetch.call_deferred()
+
 	_timer = Timer.new()
 	_timer.wait_time = 20.0
 	_timer.timeout.connect(_refresh_status)
@@ -97,7 +128,9 @@ func _exit_tree() -> void:
 	if _thread and _thread.is_started():
 		_thread.wait_to_finish()
 	remove_control_from_container(CONTAINER_TOOLBAR, _bar)
-	for n in [_bar, _push_dialog, _result_dialog]:
+	while _fetching:
+		OS.delay_msec(20)
+	for n in [_bar, _push_dialog, _result_dialog, _conflict_dialog]:
 		if is_instance_valid(n):
 			n.queue_free()
 
@@ -114,13 +147,19 @@ func _refresh_status() -> void:
 	if not st.get("ok", false):
 		_status.text = "(not a git project)"
 		return
+	if GitOps.merging():
+		_status.text = "unfinished merge!"
+		if not _conflict_dialog.visible:
+			_show_conflicts(GitOps.conflicted_files(), false)
+		return
 	var parts: PackedStringArray = []
 	if st.changed.size() > 0:
 		parts.append("%d changed" % st.changed.size())
 	if st.ahead > 0:
 		parts.append("%d to send" % st.ahead)
 	if st.behind > 0:
-		parts.append("%d to get" % st.behind)
+		parts.append("%d to get - Pull!" % st.behind)
+	_pull_btn.text = "Pull" if st.behind == 0 else "Pull (%d)" % st.behind
 	_status.text = ", ".join(parts) if parts.size() > 0 else "up to date"
 	_push_btn.text = "Push" if st.changed.size() + st.ahead == 0 else "Push (%d)" % (st.changed.size() + st.ahead)
 
@@ -138,9 +177,29 @@ func _save_all() -> void:
 	EditorInterface.get_script_editor().save_all_scripts()
 
 
+func _bg_fetch() -> void:
+	if _busy or _fetching:
+		return
+	_fetching = true
+	WorkerThreadPool.add_task(func():
+		GitOps.fetch()
+		_fetch_done.call_deferred())
+
+
+func _fetch_done() -> void:
+	_fetching = false
+	_refresh_status()
+
+
+func _wait_fetch() -> void:
+	while _fetching:  # two gits at once fight over the repo lock
+		await get_tree().process_frame
+
+
 func _on_pull() -> void:
 	if _busy:
 		return
+	await _wait_fetch()
 	_save_all()
 	_set_busy(true, "Pulling...")
 	_run_in_thread(func(): return GitOps.pull())
@@ -149,6 +208,7 @@ func _on_pull() -> void:
 func _on_push() -> void:
 	if _busy:
 		return
+	await _wait_fetch()
 	_save_all()
 	var st := GitOps.status()
 	if not st.get("ok", false):
@@ -192,6 +252,10 @@ func _finish(result: Dictionary) -> void:
 	if _thread:
 		_thread.wait_to_finish()
 		_thread = null
+	if result.get("conflict", false):
+		_set_busy(false)
+		_show_conflicts(result.files, result.get("push_after", false))
+		return
 	var changed: PackedStringArray = result.get("changed_files", PackedStringArray())
 	if not changed.is_empty():
 		result.todo = await _load_changes(changed)
@@ -260,3 +324,40 @@ func _show_result(result: Dictionary) -> void:
 	_result_log.text = "" if ok else str(result.get("log", ""))
 	_result_log.visible = _result_log.text.strip_edges() != ""
 	_result_dialog.popup_centered()
+
+
+func _show_conflicts(files: PackedStringArray, push_after: bool) -> void:
+	_conflict_push_after = push_after
+	_conflict_dialog.ok_button_text = "Keep these & Push" if push_after else "Keep these"
+	for c in _conflict_rows.get_children():
+		c.queue_free()
+	for f in files:
+		var row := HBoxContainer.new()
+		var l := Label.new()
+		l.text = f
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(l)
+		var opt := OptionButton.new()
+		opt.add_item("Keep mine")
+		opt.add_item("Keep theirs (server)")
+		opt.set_meta("path", f)
+		row.add_child(opt)
+		_conflict_rows.add_child(row)
+	_conflict_dialog.reset_size()
+	_conflict_dialog.popup_centered()
+
+
+func _do_resolve() -> void:
+	var choices := {}
+	for row in _conflict_rows.get_children():
+		var opt: OptionButton = row.get_child(1)
+		choices[opt.get_meta("path")] = "mine" if opt.selected == 0 else "theirs"
+	var push_after := _conflict_push_after
+	_set_busy(true, "Merging...")
+	_run_in_thread(func(): return GitOps.resolve(choices, push_after))
+
+
+func _do_abort() -> void:
+	GitOps.abort_merge()
+	EditorInterface.get_editor_toaster().push_toast("Merge undone. Your work is untouched (it's still committed locally).", EditorToaster.SEVERITY_INFO)
+	_refresh_status()

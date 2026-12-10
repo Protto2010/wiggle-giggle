@@ -107,22 +107,88 @@ static func _changed_between(before: String, after: String) -> PackedStringArray
 	return paths
 
 
-## Merge the server's changes in. Returns {ok, message, log, changed_files: PackedStringArray}.
+## True while a merge is half done (e.g. someone ran `git pull` in a terminal and it clashed).
+static func merging() -> bool:
+	return run(["rev-parse", "-q", "--verify", "MERGE_HEAD"]).code == 0
+
+
+static func conflicted_files() -> PackedStringArray:
+	return run(["-c", "core.quotepath=false", "diff", "--name-only", "--diff-filter=U"]).out.split("\n", false)
+
+
+## Background check of the server, so "N to get" shows before anyone presses Pull.
+static func fetch() -> void:
+	run(["fetch", "--quiet", "origin"])
+
+
+## Merge the server's changes in. Returns {ok, message, log, changed_files}.
+## On a clash the merge is left open and {conflict: true, files} is returned,
+## so the editor can ask, file by file, whose version to keep.
 static func pull() -> Dictionary:
 	var trace := ""
+	if merging():
+		return {"ok": false, "conflict": true, "files": conflicted_files(), "log": trace}
 	var before: String = run(["rev-parse", "HEAD"]).out
 	var r := run(["pull", "--no-rebase", "--no-edit"])
 	trace += "$ git pull\n" + r.out + "\n"
 	if r.code != 0:
-		var conflicts: String = run(["diff", "--name-only", "--diff-filter=U"]).out
-		if conflicts != "":
-			run(["merge", "--abort"])
-			return {"ok": false, "log": trace, "message": "You and someone else changed the same file(s):\n\n" + conflicts + "\n\nNothing was lost: the merge was undone and your work is still here.\nAsk Demir to help merge these."}
+		var files := conflicted_files()
+		if not files.is_empty():
+			return {"ok": false, "conflict": true, "files": files, "log": trace, "before": before}
 		return _fail(trace, r.out, "Pull failed. Details below.")
 	run(["lfs", "pull"])
 	var after: String = run(["rev-parse", "HEAD"]).out
 	return {"ok": true, "log": trace, "changed_files": _changed_between(before, after),
 		"message": "Got the latest changes." if before != after else "Already up to date."}
+
+
+static func abort_merge() -> void:
+	run(["merge", "--abort"])
+
+
+static func _who() -> String:
+	var n: String = run(["config", "user.name"]).out.strip_edges().to_lower()
+	var safe := ""
+	for ch in n:
+		safe += ch if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") else "-"
+	return safe if safe != "" else "someone"
+
+
+## Finish an open merge. choices: {path: "mine" | "theirs"}.
+## Your own commit is first copied to a backup branch on the server, so whichever
+## version loses can always be got back. Then the merge is committed and pushed.
+static func resolve(choices: Dictionary, push_after: bool) -> Dictionary:
+	var trace := ""
+	var before: String = run(["rev-parse", "HEAD"]).out
+	var backup := "backup/%s-%s" % [_who(), Time.get_datetime_string_from_system().replace(":", "").replace("T", "-")]
+	var b := run(["push", "origin", "HEAD:refs/heads/" + backup])
+	trace += "$ git push origin HEAD:" + backup + "\n" + b.out + "\n"
+	for path in choices:
+		var side: String = "--ours" if choices[path] == "mine" else "--theirs"
+		var c := run(["checkout", side, "--", path])
+		if c.code != 0:  # that side deleted the file
+			run(["rm", "-q", "--", path])
+		else:
+			run(["add", "--", path])
+	var left := conflicted_files()
+	if not left.is_empty():
+		return {"ok": false, "log": trace, "message": "Still unresolved:\n" + "\n".join(left)}
+	var m := run(["commit", "--no-edit"])
+	trace += "$ git commit\n" + m.out + "\n"
+	if m.code != 0:
+		return _fail(trace, m.out, "Couldn't finish the merge. Details below.")
+	run(["lfs", "pull"])
+	var changed := _changed_between(before, run(["rev-parse", "HEAD"]).out)
+	var note := "" if b.code != 0 else "\n(Your version before the merge is saved on the server as " + backup + ".)"
+	if push_after:
+		var u := run(["push"])
+		trace += "$ git push\n" + u.out + "\n"
+		if u.code != 0:
+			var f := _fail(trace, u.out, "Merged, but sending failed. Press Push again.")
+			f.changed_files = changed
+			return f
+		return {"ok": true, "log": trace, "changed_files": changed, "message": "Merged and sent!" + note}
+	return {"ok": true, "log": trace, "changed_files": changed, "message": "Merged. Press Push to send it." + note}
 
 
 ## Commit everything (if anything changed), merge the server's changes, push.
@@ -147,6 +213,10 @@ static func push(message: String) -> Dictionary:
 		committed = true
 	var p := pull()
 	trace += p.log
+	if p.get("conflict", false):
+		p.log = trace
+		p.push_after = true
+		return p
 	if not p.ok:
 		p.log = trace
 		if committed:

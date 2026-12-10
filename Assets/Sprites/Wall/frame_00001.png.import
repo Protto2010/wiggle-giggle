@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbs32tuvu8jws"
-path="res://.godot/imported/Ekran Resmi 2026-12-09 22.57.00.png-b408ad2a68d657afe3125dfc094aff08.ctex"
+uid="uid://cpr7qwt44i87s"
+path="res://.godot/imported/frame_00001.png-a558161dd354f58333e1f6781e47e927.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Sprites/Wall/Ekran Resmi 2026-12-09 22.57.00.png"
-dest_files=["res://.godot/imported/Ekran Resmi 2026-12-09 22.57.00.png-b408ad2a68d657afe3125dfc094aff08.ctex"]
+source_file="res://Assets/Sprites/Wall/frame_00001.png"
+dest_files=["res://.godot/imported/frame_00001.png-a558161dd354f58333e1f6781e47e927.ctex"]
 
 [params]
 
