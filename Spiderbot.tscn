@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://xbpkgyys41jw"]
+
+[ext_resource type="Script" uid="uid://cafu383d6e6je" path="res://Assets/Scripts/Spideybot.gd" id="1_sjmic"]
+[ext_resource type="Texture2D" uid="uid://cjrhvo7va043n" path="res://Assets/Sprites/Wall/frame_00000-2.png" id="2_j4lrm"]
+[ext_resource type="Texture2D" uid="uid://cpr7qwt44i87s" path="res://Assets/Sprites/Wall/frame_00001.png" id="3_c8pgk"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_kj6e2"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_j4lrm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_c8pgk")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h8ol6"]
+
+[node name="Spideybot" type="CharacterBody2D" unique_id=845409176]
+script = ExtResource("1_sjmic")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=207532418]
+z_index = 1
+scale = Vector2(0.10833331, 0.10856663)
+sprite_frames = SubResource("SpriteFrames_kj6e2")
+animation = &"walk"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1282332932]
+shape = SubResource("RectangleShape2D_h8ol6")

@@ -1,0 +1,96 @@
+[gd_scene format=4 uid="uid://c2cqas4tkbs03"]
+
+[ext_resource type="TileSet" uid="uid://d1hrtq73ysprw" path="res://Assets/Tilesets/wall_terrain.tres" id="1_gf3we"]
+[ext_resource type="Texture2D" uid="uid://xfhxpm4s3kig" path="res://Assets/Sprites/Floor/Ekran Resmi 2026-12-10 19.23.11.png" id="2_vowwe"]
+[ext_resource type="Script" uid="uid://cim1jfbhmm05x" path="res://Assets/Scripts/Charmovement.gd" id="3_6m4pu"]
+[ext_resource type="Script" uid="uid://dh14sq1cdsawm" path="res://Assets/Scripts/enemyspawner.gd" id="3_dewo4"]
+[ext_resource type="SpriteFrames" uid="uid://bxr7rkhqyx337" path="res://Assets/Animations/Wiggle-idle.tres" id="4_kax5n"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h40dc"]
+size = Vector2(63.5, 334.375)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nhdnx"]
+size = Vector2(77, 739)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2j1pa"]
+size = Vector2(1176, 73)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ii86w"]
+size = Vector2(784, 70)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xqi7c"]
+size = Vector2(225, 75)
+
+[sub_resource type="GDScript" id="GDScript_vowwe"]
+script/source = "extends AnimatedSprite2D
+	
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6m4pu"]
+size = Vector2(0.37433457, 37.66455)
+
+[node name="Room1" type="Node2D" unique_id=1993128302]
+
+[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=929389336]
+scale = Vector2(-0.16, -0.16)
+tile_map_data = PackedByteArray("AAAFAAMAAAAAAAMAAAAFAP7/AAAEAAIAAAAFAP3/AAAFAAIAAAAFAPz/AAAEAAEAAAAEAAMAAAADAAEAAAAEAPz/AAADAAEAAAADAAMAAAADAAEAAAADAPz/AAAEAAIAAAACAAMAAAADAAEAAAABAAMAAAADAAEAAAABAPz/AAAAAAMAAAAAAAMAAAADAAEAAAAAAPz/AAADAAEAAAD//wMAAAADAAEAAAD///z/AAADAAEAAAD+/wMAAAADAAEAAAD+//z/AAADAAEAAAD9/wMAAAADAAEAAAD9//z/AAADAAEAAAD8/wMAAAADAAEAAAD8//z/AAADAAEAAAD7/wMAAAADAAEAAAD7//z/AAADAAEAAAD6/wMAAAAEAAIAAAD6/wIAAAAFAAIAAAD6/wEAAAAFAAIAAAD6/wAAAAAFAAIAAAD6////AAAFAAIAAAD6//7/AAAFAAIAAAD6//3/AAAFAAIAAAD6//z/AAAGAAAAAAAFAAAAAAAGAAAAAAAGAAAAAAAHAAAAAAAGAP7/AAAHAAAAAAADAPv/AAAFAAAAAAABAPv/AAAFAAAAAAAFAAIAAAAFAAIAAAAFAAEAAAAFAAIAAAA=")
+tile_set = ExtResource("1_gf3we")
+
+[node name="Floor" type="Sprite2D" parent="." unique_id=1981893635]
+modulate = Color(0.5211406, 0.5211406, 0.5211405, 1)
+position = Vector2(1.0000002, 3.8146973e-05)
+scale = Vector2(291.49997, 179.89711)
+texture = ExtResource("2_vowwe")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=258914987]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1637510637]
+position = Vector2(-617, -181)
+shape = SubResource("RectangleShape2D_h40dc")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="StaticBody2D" unique_id=1732557397]
+position = Vector2(-615, 289.8125)
+shape = SubResource("RectangleShape2D_h40dc")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="StaticBody2D" unique_id=1273319173]
+position = Vector2(625.5, -9.5)
+shape = SubResource("RectangleShape2D_nhdnx")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="StaticBody2D" unique_id=549710595]
+position = Vector2(-3, -395.5)
+shape = SubResource("RectangleShape2D_2j1pa")
+
+[node name="CollisionShape2D5" type="CollisionShape2D" parent="StaticBody2D" unique_id=2123036176]
+position = Vector2(193, 395)
+shape = SubResource("RectangleShape2D_ii86w")
+
+[node name="CollisionShape2D6" type="CollisionShape2D" parent="StaticBody2D" unique_id=727494048]
+position = Vector2(-467.5, 397.5)
+shape = SubResource("RectangleShape2D_xqi7c")
+
+[node name="Enemyspawner" type="Marker2D" parent="." unique_id=2030473599]
+position = Vector2(-497, 296)
+script = ExtResource("3_dewo4")
+
+[node name="Char" type="CharacterBody2D" parent="." unique_id=2101109281]
+scale = Vector2(0.47999865, 0.48199645)
+motion_mode = 1
+script = ExtResource("3_6m4pu")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Char" unique_id=1430231330]
+z_index = 100
+position = Vector2(-1.9073486e-06, 0)
+scale = Vector2(0.21321952, 0.21321948)
+sprite_frames = ExtResource("4_kax5n")
+animation = &"Wiggle-Idle"
+script = SubResource("GDScript_vowwe")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Char" unique_id=1086571791]
+z_index = 1
+position = Vector2(-3.9999971, -1.9764211)
+scale = Vector2(277.82632, 3.6332386)
+shape = SubResource("RectangleShape2D_6m4pu")
+
+[node name="Camera2D" type="Camera2D" parent="Char" unique_id=328035168]
+limit_enabled = false
+position_smoothing_speed = 2.0

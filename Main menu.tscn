@@ -17,10 +17,10 @@ offset_bottom = 649.0
 
 [node name="Start game" type="Button" parent="CanvasLayer/Control/Panel" unique_id=1423248756]
 layout_mode = 0
-offset_left = 24.0
-offset_top = 35.0
-offset_right = 360.0
-offset_bottom = 131.0
+offset_left = 30.0
+offset_top = 43.0
+offset_right = 366.0
+offset_bottom = 139.0
 text = "Start game"
 autowrap_mode = 1
 clip_text = true

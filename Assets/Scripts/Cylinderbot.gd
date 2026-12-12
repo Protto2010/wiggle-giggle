@@ -13,8 +13,10 @@ var stage: int = 1
 var phasechange: float = 15
 const BRAKE := 6000.0
 const SPRINT_SPEED := 2500.0
-var is_active: bool = false
+var is_up: bool = false
+var is_right: bool = false
 var direction:Vector2=Vector2.ZERO
+var rand=randi_range(1,4)
 #----------------#
 @onready var Sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var mChar: CharacterBody2D = $"../Char"
@@ -86,37 +88,24 @@ func _animator() -> void:
 	else:
 		Sprite.play("Wiggle-Down" if velocity.y > 0.0 else "Wiggle-Up")
 		
-func _shoot(target: Vector2) -> void:
-	var bullet := Area2D.new()
-	bullet.set_script(preload("res://Assets/Scripts/bullet.gd"))
-	bullet.name = "bullet"
-
-	var shape := CircleShape2D.new()
-	shape.radius = 32.0
-	var col := CollisionShape2D.new()
-	col.shape = shape
-	bullet.add_child(col)
-
-	var sprite := Sprite2D.new()
-	sprite.texture = preload("res://Assets/Sprites/Enemy/circle.svg")
-	bullet.add_child(sprite)
-
-	get_parent().add_child(bullet)                       # not add_child(): it would follow the enemy
-	bullet.global_position = global_position + Vector2(10, 30)
-	bullet.velocity = (target - bullet.global_position).normalized() * speed
-
 func _physics_process(delta: float) -> void:
 	timer-=delta
 	#----------------#
 	if timer <= 0:
+		rand=randi_range(1,2)
 		timer = delay
-		is_active = not is_active
+		is_up = not is_up
+		is_right = not is_right
 		
 	#----------------#
-	if is_active:
+	if is_up and rand==1:
 		direction=Vector2(0,1)
-	else:
+	elif is_up==false and rand==1:
 		direction=Vector2(0,-1)
+	elif is_right and rand==2:
+		direction=Vector2(1,0)
+	elif is_right==false and rand==2:
+		direction=Vector2(-1,0)
 	velocity = velocity.move_toward(direction * SPRINT_SPEED, ACCEL * 2 * delta)
 	move_and_slide()  # actually moves the bot using `velocity`
 	_animator()

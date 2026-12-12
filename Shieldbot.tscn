@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://c8tu3frfrtenn"]
+
+[ext_resource type="Script" uid="uid://d168nledjikox" path="res://Assets/Scripts/Shieldbot.gd" id="1_gms6a"]
+[ext_resource type="Texture2D" uid="uid://cpr7qwt44i87s" path="res://Assets/Sprites/Wall/frame_00001.png" id="2_yuvkc"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_u5ypl"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_yuvkc")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5ad04"]
+
+[node name="Shieldbot" type="CharacterBody2D" unique_id=298600601]
+script = ExtResource("1_gms6a")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1122682705]
+z_index = 1
+scale = Vector2(0.10833331, 0.10856663)
+sprite_frames = SubResource("SpriteFrames_u5ypl")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=441649082]
+shape = SubResource("RectangleShape2D_5ad04")

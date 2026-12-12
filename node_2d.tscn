@@ -22,30 +22,6 @@ script/source = "extends AnimatedSprite2D
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4d7sh"]
 size = Vector2(0.37433457, 37.66455)
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_d21ai"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_4d7sh"]
-atlas = SubResource("CompressedTexture2D_d21ai")
-region = Rect2(0, 0, 2560, 1440)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ir8iy"]
-atlas = SubResource("CompressedTexture2D_d21ai")
-region = Rect2(0, 1440, 2560, 1440)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_atchr"]
-animations = [{
-"frames": [{
-"duration": 4.0,
-"texture": SubResource("AtlasTexture_4d7sh")
-}, {
-"duration": 4.0,
-"texture": SubResource("AtlasTexture_ir8iy")
-}],
-"loop": 1,
-"name": &"Wiggle-Idle",
-"speed": 8.0
-}]
-
 [sub_resource type="SpriteFrames" id="SpriteFrames_nhdnx"]
 animations = [{
 "frames": [{
@@ -4055,10 +4031,6 @@ shape = SubResource("RectangleShape2D_4d7sh")
 [node name="Camera2D" type="Camera2D" parent="Char" unique_id=1386917122]
 limit_enabled = false
 position_smoothing_speed = 2.0
-
-[node name="AnimatedSprite2D2" type="AnimatedSprite2D" parent="Char" unique_id=1734485258]
-sprite_frames = SubResource("SpriteFrames_atchr")
-animation = &"Wiggle-Idle"
 
 [node name="Shieldbot" type="CharacterBody2D" parent="." unique_id=849484732]
 position = Vector2(-576, -372.71365)
