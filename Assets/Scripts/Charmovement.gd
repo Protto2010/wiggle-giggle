@@ -4,10 +4,14 @@ var FRICTION = 700
 var SPEED = 500
 var TURN_ACCEL := 1000
 var split_time = 1.5
-#use speed instead of SPEED :)
-@onready var Head: AnimatedSprite2D = $AnimatedSprite2D
+var main_body = Head
+var DEFAULTSPEED= SPEED
+var Torsoheadstate = preload("res://Assets/Animations/Torsoheadstate.tres")
 
 
+
+@onready var Head: AnimatedSprite2D = $"AnimatedSprite2D"
+@onready var Torsohead: Area2D = $"../Torsoonfloor"
 func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 
@@ -39,10 +43,20 @@ func _physics_process(_delta: float) -> void:
 		SPEED = 900
 		ACCEL = 15000
 	if Input.is_action_just_released("split"):
-		SPEED = 500
+		SPEED = DEFAULTSPEED
 		ACCEL = 6000
 	else:
 		split_time= split_time-_delta
 
 	move_and_slide()
 	_animator()
+
+#Torsohead
+
+func _on_torsoonfloor_body_entered(body: Node2D) -> void:
+	Head.sprite_frames = Torsoheadstate
+	DEFAULTSPEED = 100
+	SPEED = DEFAULTSPEED
+	ACCEL = 15000
+	Head.scale = Vector2(0.45,0.45)
+	Torsohead.queue_free()
