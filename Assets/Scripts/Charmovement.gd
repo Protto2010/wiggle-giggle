@@ -7,7 +7,7 @@ var split_time = 1.5
 var main_body = Head
 var DEFAULTSPEED= SPEED
 var Torsoheadstate = preload("res://Assets/Animations/Torsoheadstate.tres")
-
+var has_torso= false
 
 
 @onready var Head: AnimatedSprite2D = $"AnimatedSprite2D"
@@ -50,6 +50,7 @@ func _physics_process(_delta: float) -> void:
 
 	move_and_slide()
 	_animator()
+	
 
 #Torsohead
 
