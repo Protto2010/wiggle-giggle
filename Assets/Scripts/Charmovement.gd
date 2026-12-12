@@ -7,6 +7,7 @@ var split_time = 1.5
 var main_body = Head
 var DEFAULTSPEED= SPEED
 var Torsoheadstate = preload("res://Assets/Animations/Torsoheadstate.tres")
+var headstate = preload("res://Assets/Animations/Wiggle-idle.tres")
 var has_torso= false
 
 
@@ -53,11 +54,13 @@ func _physics_process(_delta: float) -> void:
 	
 
 #Torsohead
-
-func _on_torsoonfloor_body_entered(body: Node2D) -> void:
+func become_torsohead():
 	Head.sprite_frames = Torsoheadstate
 	DEFAULTSPEED = 100
 	SPEED = DEFAULTSPEED
 	ACCEL = 15000
 	Head.scale = Vector2(0.45,0.45)
-	Torsohead.queue_free()
+func _on_torsoonfloor_body_entered(body: Node2D) -> void:
+	become_torsohead()
+	Torsohead.visible = false
+	Torsohead.monitoring = false
