@@ -3,12 +3,12 @@
 [ext_resource type="Texture2D" uid="uid://xfhxpm4s3kig" path="res://Assets/Sprites/Floor/Ekran Resmi 2026-12-10 19.23.11.png" id="1_0hol4"]
 [ext_resource type="Script" uid="uid://cim1jfbhmm05x" path="res://Assets/Scripts/Charmovement.gd" id="1_epypp"]
 [ext_resource type="SpriteFrames" uid="uid://bxr7rkhqyx337" path="res://Assets/Animations/Wiggle-idle.tres" id="2_0e48y"]
-[ext_resource type="Script" uid="uid://cafu383d6e6je" path="res://Assets/Scripts/enemy.gd" id="4_0hol4"]
+[ext_resource type="Script" uid="uid://cafu383d6e6je" path="res://Assets/Scripts/Spideybot.gd" id="4_0hol4"]
 [ext_resource type="Texture2D" uid="uid://cjrhvo7va043n" path="res://Assets/Sprites/Wall/frame_00000-2.png" id="6_d21ai"]
 [ext_resource type="Texture2D" uid="uid://cpr7qwt44i87s" path="res://Assets/Sprites/Wall/frame_00001.png" id="7_rj586"]
-[ext_resource type="Script" uid="uid://d3jlqp0yb47ss" path="res://torso_onfloor.gd" id="8_4d7sh"]
+[ext_resource type="Script" uid="uid://d3jlqp0yb47ss" path="res://Assets/Scripts/torso_onfloor.gd" id="8_4d7sh"]
 [ext_resource type="Texture2D" uid="uid://df70loomeut4q" path="res://Assets/Sprites/pickups/sheet copy 2.png" id="9_ir8iy"]
-[ext_resource type="Script" uid="uid://do72yqx4b0cw3" path="res://health.gd" id="10_health"]
+[ext_resource type="Script" uid="uid://do72yqx4b0cw3" path="res://Assets/Scripts/health.gd" id="10_health"]
 [ext_resource type="Texture2D" uid="uid://dwy25dtx14onk" path="res://Assets/Sprites/Hearts/full_heart.png" id="11_heart"]
 
 [sub_resource type="GDScript" id="GDScript_0e48y"]
@@ -44,18 +44,32 @@ animations = [{
 "speed": 8.0
 }]
 
+[sub_resource type="SpriteFrames" id="SpriteFrames_nhdnx"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_rj586")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h40dc"]
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_h40dc"]
 animations = [{
 "frames": [{
 "duration": 1.0,
 "texture": ExtResource("6_d21ai")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_rj586")
 }],
 "loop": 1,
 "name": &"walk",
 "speed": 5.0
 }]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_h40dc"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4d7sh"]
 texture = ExtResource("6_d21ai")
@@ -4006,17 +4020,28 @@ position_smoothing_speed = 2.0
 sprite_frames = SubResource("SpriteFrames_atchr")
 animation = &"Wiggle-Idle"
 
-[node name="Enemy" type="CharacterBody2D" parent="." unique_id=1939556050]
+[node name="Shieldbot" type="CharacterBody2D" parent="." unique_id=849484732]
+position = Vector2(-374, 0)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Shieldbot" unique_id=1980502692]
+z_index = 1
+scale = Vector2(0.10833331, 0.10856663)
+sprite_frames = SubResource("SpriteFrames_nhdnx")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Shieldbot" unique_id=460878933]
+shape = SubResource("RectangleShape2D_h40dc")
+
+[node name="Spideybot" type="CharacterBody2D" parent="." unique_id=1939556050]
 position = Vector2(-187, 0)
 script = ExtResource("4_0hol4")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Enemy" unique_id=705981989]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Spideybot" unique_id=705981989]
 z_index = 1
 scale = Vector2(0.10833331, 0.10856663)
 sprite_frames = SubResource("SpriteFrames_h40dc")
 animation = &"walk"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Enemy" unique_id=1106118846]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Spideybot" unique_id=1106118846]
 shape = SubResource("RectangleShape2D_h40dc")
 
 [node name="Floor" type="Sprite2D" parent="." unique_id=473253938]
