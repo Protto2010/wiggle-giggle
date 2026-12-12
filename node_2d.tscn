@@ -4044,7 +4044,7 @@ position = Vector2(348.5, -1116.169)
 shape = SubResource("RectangleShape2D_rj747")
 
 [node name="Torsoonfloor" type="Area2D" parent="." unique_id=1303338536]
-position = Vector2(1787, -20.706314)
+position = Vector2(244, -192.27292)
 script = ExtResource("8_4d7sh")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Torsoonfloor" unique_id=163487575]
