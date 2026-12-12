@@ -1,10 +1,18 @@
 extends CharacterBody2D
-var ACCEL := 6000
+var ACCEL := 8000
 var FRICTION = 700
-var SPEED = 500
+var SPEED = 100
+var speed = 10*SPEED
 var TURN_ACCEL := 1000
 var split_time = 1.5
-#use speed instead of SPEED :)
+#----------------#
+const delay: float = 0.2
+var timer: float = delay/2
+var pos: Vector2 
+var random: float = randf_range(TAU/-2,TAU/2) #define a random angle
+var stage: int = 1
+var phasechange: float = 15
+#----------------#
 @onready var Head: AnimatedSprite2D = $AnimatedSprite2D
 @onready var mChar: CharacterBody2D = $"../Char"
 #phase1 Keep distance from player
@@ -25,28 +33,58 @@ func _animator() -> void:
 		Head.play("Wiggle-Up")
 	else:
 		Head.play("Wiggle-Idle")
-const delay: float = 0.2
-var timer: float = delay/2
-var pos: Vector2 
-var random: float = randf_range(TAU/-2,TAU/2) #define a random angle
-var stage: int = 1
+func _shoot(target: Vector2) -> void:
+	var bullet := Area2D.new()
+	bullet.set_script(preload("res://Assets/Scripts/bullet.gd"))
+	bullet.name = "bullet"
+
+	var shape := CircleShape2D.new()
+	shape.radius = 32.0
+	var col := CollisionShape2D.new()
+	col.shape = shape
+	bullet.add_child(col)
+
+	var sprite := Sprite2D.new()
+	sprite.texture = preload("res://Assets/Sprites/Enemy/circle.svg")
+	bullet.add_child(sprite)
+
+	get_parent().add_child(bullet)                       # not add_child(): it would follow the enemy
+	bullet.global_position = global_position + Vector2(10, 30)
+	bullet.velocity = (target - bullet.global_position).normalized() * speed
+
 func _physics_process(_delta: float) -> void:
-	
+	#----------------#
 	var Charpos: Vector2 = mChar.global_position #the main characters 2d vectoral position
 	var distance: Vector2 = Charpos-global_position #vectoral position of
 	var previousrandom: float = random
-	random=randf_range(TAU/-6,TAU/6) + previousrandom #define a random angle
 	var radius: float = distance.length() #sqrt((abs(distance.x*distance.x+distance.y))) -- findig the amount of the distance
+	#----------------#
+	random=randf_range(TAU/-6,TAU/6) + previousrandom #define a random angle
 	timer-=_delta
+	phasechange-=_delta
+	#----------------#
+	if phasechange <= 0:
+		#----------------#
+		phasechange=randf_range(4,10)
+		if stage >=1:
+			stage=1
+			_shoot(Charpos)
+			
+		else:
+			stage+=1
+		#----------------#
+		
 	if timer <= 0:
 		timer = delay
 		pos = Charpos + Vector2(cos(random), sin(random)) * (radius+randf_range(600,700))
+
+	#----------------#
 	if radius < 600 and stage==1: #dont forget the phases
 		var direction := ((pos-global_position).normalized())
 		var accel := ACCEL
 		if split_time>0 and direction.dot(velocity.normalized()) < 0.9:
 			accel=TURN_ACCEL
-		velocity = velocity.move_toward(direction * SPEED, accel * _delta)
+		velocity = velocity.move_toward(direction * speed, accel * _delta)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, FRICTION * _delta)
 	
