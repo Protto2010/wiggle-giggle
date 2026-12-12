@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://nwbr6s4dk4vf"]
+
+[node name="MainMenu" type="Node2D" unique_id=492937316]
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=466247293]
+
+[node name="Control" type="Control" parent="CanvasLayer" unique_id=1418811248]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Panel" type="Panel" parent="CanvasLayer/Control" unique_id=1622637399]
+layout_mode = 0
+offset_right = 1149.0
+offset_bottom = 649.0
+
+[node name="Start game" type="Button" parent="CanvasLayer/Control/Panel" unique_id=1423248756]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 35.0
+offset_right = 360.0
+offset_bottom = 131.0
+text = "Start game"
+autowrap_mode = 1
+clip_text = true

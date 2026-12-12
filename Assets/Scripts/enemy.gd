@@ -6,7 +6,7 @@ var TURN_ACCEL := 1000
 var split_time = 1.5
 #use speed instead of SPEED :)
 @onready var Head: AnimatedSprite2D = $AnimatedSprite2D
-
+@onready var mChar: CharacterBody2D = $"../Char"
 #phase1 Keep distance from player
 #phase2 stand still(0.5s) and fire bullet
 #phase3 deploy a shield that hurts the player when interacted(2s)
@@ -25,27 +25,30 @@ func _animator() -> void:
 		Head.play("Wiggle-Up")
 	else:
 		Head.play("Wiggle-Idle")
-
+const delay: float = 0.2
+var timer: float = delay/2
+var pos: Vector2 
+var random: float = randf_range(TAU/-2,TAU/2) #define a random angle
+var stage: int = 1
 func _physics_process(_delta: float) -> void:
 	
-	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	
-	if direction != Vector2.ZERO:
+	var Charpos: Vector2 = mChar.global_position #the main characters 2d vectoral position
+	var distance: Vector2 = Charpos-global_position #vectoral position of
+	var previousrandom: float = random
+	random=randf_range(TAU/-6,TAU/6) + previousrandom #define a random angle
+	var radius: float = distance.length() #sqrt((abs(distance.x*distance.x+distance.y))) -- findig the amount of the distance
+	timer-=_delta
+	if timer <= 0:
+		timer = delay
+		pos = Charpos + Vector2(cos(random), sin(random)) * (radius+randf_range(600,700))
+	if radius < 600 and stage==1: #dont forget the phases
+		var direction := ((pos-global_position).normalized())
 		var accel := ACCEL
 		if split_time>0 and direction.dot(velocity.normalized()) < 0.9:
 			accel=TURN_ACCEL
 		velocity = velocity.move_toward(direction * SPEED, accel * _delta)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, FRICTION * _delta)
-	if Input.is_action_pressed("split"):
-		split_time= 1.5
-		SPEED = 900
-		ACCEL = 15000
-	if Input.is_action_just_released("split"):
-		SPEED = 500
-		ACCEL = 6000
-	else:
-		split_time= split_time-_delta
-
+	
 	move_and_slide()
 	_animator()

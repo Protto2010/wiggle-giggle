@@ -4,7 +4,6 @@
 [ext_resource type="Script" uid="uid://cim1jfbhmm05x" path="res://Assets/Scripts/Charmovement.gd" id="1_epypp"]
 [ext_resource type="SpriteFrames" uid="uid://bxr7rkhqyx337" path="res://Assets/Animations/Wiggle-idle.tres" id="2_0e48y"]
 [ext_resource type="Script" uid="uid://cafu383d6e6je" path="res://Assets/Scripts/enemy.gd" id="4_0hol4"]
-[ext_resource type="Texture2D" uid="uid://bdetfx1gydoet" path="res://Assets/Sprites/Floor/frame_00000.png" id="4_q6r6c"]
 [ext_resource type="Texture2D" uid="uid://cjrhvo7va043n" path="res://Assets/Sprites/Wall/frame_00000-2.png" id="6_d21ai"]
 [ext_resource type="Texture2D" uid="uid://cpr7qwt44i87s" path="res://Assets/Sprites/Wall/frame_00001.png" id="7_rj586"]
 [ext_resource type="Script" uid="uid://do72yqx4b0cw3" path="res://health.gd" id="8_4d7sh"]
@@ -21,14 +20,11 @@ size = Vector2(0.37433457, 37.66455)
 [sub_resource type="SpriteFrames" id="SpriteFrames_h40dc"]
 animations = [{
 "frames": [{
-"duration": 4.0,
-"texture": ExtResource("4_q6r6c")
-}, {
 "duration": 1.0,
-"texture": ExtResource("1_0hol4")
+"texture": ExtResource("6_d21ai")
 }],
 "loop": 1,
-"name": &"default",
+"name": &"walk",
 "speed": 5.0
 }]
 
@@ -3931,12 +3927,12 @@ size = Vector2(2345, 493.00745)
 [node name="Node2D" type="Node2D" unique_id=1181123359]
 scale = Vector2(1, 1.0141834)
 
-[node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=496839225]
+[node name="Char" type="CharacterBody2D" parent="." unique_id=496839225]
 scale = Vector2(0.47999865, 0.48199645)
 motion_mode = 1
 script = ExtResource("1_epypp")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=1882365185]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Char" unique_id=1882365185]
 z_index = 100
 position = Vector2(-1.9073486e-06, 0)
 scale = Vector2(0.21321952, 0.21321948)
@@ -3945,26 +3941,25 @@ animation = &"Wiggle-Idle"
 frame_progress = 0.61165035
 script = SubResource("GDScript_0e48y")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=1824693122]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Char" unique_id=1824693122]
 z_index = 1
 position = Vector2(-3.9999971, -1.9764211)
 scale = Vector2(277.82632, 3.6332386)
 shape = SubResource("RectangleShape2D_4d7sh")
 
-[node name="Camera2D" type="Camera2D" parent="CharacterBody2D" unique_id=1386917122]
+[node name="Camera2D" type="Camera2D" parent="Char" unique_id=1386917122]
 limit_enabled = false
 position_smoothing_speed = 2.0
 
 [node name="Enemy" type="CharacterBody2D" parent="." unique_id=1939556050]
-visible = false
 position = Vector2(-187, 0)
 script = ExtResource("4_0hol4")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Enemy" unique_id=705981989]
 z_index = 1
-scale = Vector2(0.99785095, 1)
+scale = Vector2(0.10833331, 0.10856663)
 sprite_frames = SubResource("SpriteFrames_h40dc")
-frame_progress = 0.22525987
+animation = &"walk"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Enemy" unique_id=1106118846]
 shape = SubResource("RectangleShape2D_h40dc")
