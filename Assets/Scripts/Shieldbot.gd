@@ -13,7 +13,7 @@ var random: float = randf_range(TAU/-2,TAU/2) #define a random angle
 var stage: int = 1
 var phasechange: float = 15
 #----------------#
-@onready var Head: AnimatedSprite2D = $AnimatedSprite2D
+@onready var SpiderSprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var mChar: CharacterBody2D = $"../Char"
 #phase1 Keep distance from player
 #phase2 stand still(0.5s) and fire bullet
@@ -23,16 +23,13 @@ func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 
 func _animator() -> void:
-	if Input.is_action_pressed("move_left"):
-		Head.play("Wiggle-Left")
-	elif Input.is_action_pressed("move_right"):
-		Head.play("Wiggle-Right")
-	elif Input.is_action_pressed("move_down"):
-		Head.play("Wiggle-Down")
-	elif Input.is_action_pressed("move_up"):
-		Head.play("Wiggle-Up")
+	if velocity.length() < 20.0:
+		SpiderSprite.play("Wiggle-Idle")
+	elif absf(velocity.x) > absf(velocity.y):
+		SpiderSprite.play("Wiggle-Right" if velocity.x > 0.0 else "Wiggle-Left")
 	else:
-		Head.play("Wiggle-Idle")
+		SpiderSprite.play("Wiggle-Down" if velocity.y > 0.0 else "Wiggle-Up")
+		
 func _shoot(target: Vector2) -> void:
 	var bullet := Area2D.new()
 	bullet.set_script(preload("res://Assets/Scripts/bullet.gd"))
@@ -48,11 +45,12 @@ func _shoot(target: Vector2) -> void:
 	sprite.texture = preload("res://Assets/Sprites/Enemy/circle.svg")
 	bullet.add_child(sprite)
 
-	get_parent().add_child(bullet)                       # not add_child(): it would follow the enemy
+	get_parent().add_child(bullet) # not add_child(): it would follow the enemy
 	bullet.global_position = global_position + Vector2(10, 30)
 	bullet.velocity = (target - bullet.global_position).normalized() * speed
 
 func _physics_process(_delta: float) -> void:
+	print("tick")
 	#----------------#
 	var Charpos: Vector2 = mChar.global_position #the main characters 2d vectoral position
 	var distance: Vector2 = Charpos-global_position #vectoral position of
@@ -66,12 +64,13 @@ func _physics_process(_delta: float) -> void:
 	if phasechange <= 0:
 		#----------------#
 		phasechange=randf_range(4,10)
-		if stage >=1:
-			stage=1
-			_shoot(Charpos)
+		if stage ==1:
+			stage=2
+			
 			
 		else:
-			stage+=1
+			stage=1
+			_shoot(Charpos)
 		#----------------#
 		
 	if timer <= 0:
@@ -85,8 +84,15 @@ func _physics_process(_delta: float) -> void:
 		if split_time>0 and direction.dot(velocity.normalized()) < 0.9:
 			accel=TURN_ACCEL
 		velocity = velocity.move_toward(direction * speed, accel * _delta)
+	elif radius>1000 and stage==1:
+		var direction := ((Charpos-global_position).normalized())
+		var accel := ACCEL*10
+		speed=10000
+		velocity = velocity.move_toward(direction * speed, accel * _delta)
+		speed=SPEED*10
+		accel = ACCEL
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, FRICTION * _delta)
-	
+	print("radius: ", radius, "  stage: ", stage, "  velocity: ", velocity,get_path())
 	move_and_slide()
 	_animator()

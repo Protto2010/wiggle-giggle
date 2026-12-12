@@ -47,5 +47,5 @@ func heal():
 
 
 # her frame updatelemeye gerek yok zaten değişince updateliyo
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	pass
