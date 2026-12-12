@@ -1,0 +1,25 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://cb01660opcwen"]
+
+[ext_resource type="Texture2D" uid="uid://dl27uagndi6nc" path="res://Assets/Sprites/Character/Torsohead/sheet copy.png" id="1_26kk3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ys6f2"]
+atlas = ExtResource("1_26kk3")
+region = Rect2(0, 0, 1280, 720)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l3dbo"]
+atlas = ExtResource("1_26kk3")
+region = Rect2(1280, 0, 1280, 720)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 4.0,
+"texture": SubResource("AtlasTexture_ys6f2")
+}, {
+"duration": 4.0,
+"texture": SubResource("AtlasTexture_l3dbo")
+}],
+"loop": 1,
+"name": &"Wiggle-Idle",
+"speed": 8.0
+}]
