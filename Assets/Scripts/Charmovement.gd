@@ -19,6 +19,8 @@ var has_torso= false
 var THROW_SPEED= 2000
 var cantpickup = 0
 var boost_time = 0
+const ANIM_MIN_SCALE := 0.5
+const ANIM_MAX_SCALE := 4.0
 
 @onready var Head: AnimatedSprite2D = $"AnimatedSprite2D"
 @onready var Torsohead: Area2D = $"../Torsoonfloor"
@@ -26,17 +28,17 @@ func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 
 func _animator() -> void:
-	if Input.is_action_pressed("move_left"):
-		Head.play("Wiggle-Left")
-	elif Input.is_action_pressed("move_right"):
-		Head.play("Wiggle-Right")
-	elif Input.is_action_pressed("move_down"):
-		Head.play("Wiggle-Down")
-	elif Input.is_action_pressed("move_up"):
-		Head.play("Wiggle-Up")
-	else:
+	var move_speed := velocity.length()
+	if move_speed < 20.0:
+		Head.speed_scale = 1.0
 		Head.play("Wiggle-Idle")
-
+		return
+	Head.speed_scale = clampf(move_speed / SPEED, ANIM_MIN_SCALE, ANIM_MAX_SCALE)
+	if absf(velocity.x) > absf(velocity.y):
+		Head.play("Wiggle-Right" if velocity.x > 0.0 else "Wiggle-Left")
+	else:
+		Head.play("Wiggle-Down" if velocity.y > 0.0 else "Wiggle-Up")
+		
 func _physics_process(delta: float) -> void:
 
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
