@@ -19,7 +19,8 @@ const EMPTY_HEART = preload("res://Assets/Sprites/Hearts/empty_heart.png")
 
 
 func _ready():
-
+	# bullets find this node through the "health_ui" group (see bullet.gd)
+	add_to_group("health_ui")
 	update_hearts()
 
 	damage_button.pressed.connect(take_damage)
@@ -36,9 +37,9 @@ func update_hearts():
 		else:
 			hearts[i].texture = EMPTY_HEART
 
-
-func take_damage():
-	current_health = max(0, current_health - 1)
+func take_damage(amount: int = 1) -> void:
+	print("take_damage called, amount=", amount, " hp=", current_health)
+	current_health = max(0, current_health - amount)
 	update_hearts()
 
 func heal():

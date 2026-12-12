@@ -1,34 +1,59 @@
 extends CharacterBody2D
-var ACCEL := 8000
+var ACCEL := 80000
 var FRICTION = 700
 var SPEED = 100
 var speed = 10*SPEED
 var TURN_ACCEL := 1000
-var split_time = 1.5
 #----------------#
-const delay: float = 0.2
+const delay: float = 8
 var timer: float = delay/2
 var pos: Vector2 
 var random: float = randf_range(TAU/-2,TAU/2) #define a random angle
 var stage: int = 1
 var phasechange: float = 15
+const BRAKE := 6000.0
+const SPRINT_SPEED := 2500.0
 #----------------#
-@onready var SpiderSprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var Sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var mChar: CharacterBody2D = $"../Char"
 #phase1 Keep distance from player
 #phase2 stand still(0.5s) and fire bullet
 #phase3 deploy a shield that hurts the player when interacted(2s)
 
+var shield: EnemyShield
+
 func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	_make_shield()
+
+# builds the shield bubble (shield.gd) as a child, so it moves with the bot
+func _make_shield() -> void:
+	shield = EnemyShield.new()
+	shield.name = "Shield"
+	# size it to the bot's sprite, a bit bigger so it surrounds it
+	var tex := Sprite.sprite_frames.get_frame_texture(Sprite.animation, 0)
+	if tex:
+		var size := tex.get_size() * Sprite.scale.abs()
+		shield.radius = maxf(size.x, size.y) * 0.5 * 1.4
+	add_child(shield)
+
+# animation playback speed follows movement speed:
+# moving at `speed` (normal walk) = 1x, slower = slower, sprinting = faster,
+# clamped so it never crawls or blurs into a flicker
+const ANIM_MIN_SCALE := 0.5
+const ANIM_MAX_SCALE := 2.0
 
 func _animator() -> void:
-	if velocity.length() < 20.0:
-		SpiderSprite.play("Wiggle-Idle")
-	elif absf(velocity.x) > absf(velocity.y):
-		SpiderSprite.play("Wiggle-Right" if velocity.x > 0.0 else "Wiggle-Left")
+	var move_speed := velocity.length()
+	if move_speed < 20.0:
+		Sprite.speed_scale = 1.0
+		Sprite.play("Wiggle-Idle")
+		return
+	Sprite.speed_scale = clampf(move_speed / speed, ANIM_MIN_SCALE, ANIM_MAX_SCALE)
+	if absf(velocity.x) > absf(velocity.y):
+		Sprite.play("Wiggle-Right" if velocity.x > 0.0 else "Wiggle-Left")
 	else:
-		SpiderSprite.play("Wiggle-Down" if velocity.y > 0.0 else "Wiggle-Up")
+		Sprite.play("Wiggle-Down" if velocity.y > 0.0 else "Wiggle-Up")
 		
 func _shoot(target: Vector2) -> void:
 	var bullet := Area2D.new()
@@ -45,12 +70,11 @@ func _shoot(target: Vector2) -> void:
 	sprite.texture = preload("res://Assets/Sprites/Enemy/circle.svg")
 	bullet.add_child(sprite)
 
-	get_parent().add_child(bullet) # not add_child(): it would follow the enemy
+	get_parent().add_child(bullet)                       # not add_child(): it would follow the enemy
 	bullet.global_position = global_position + Vector2(10, 30)
 	bullet.velocity = (target - bullet.global_position).normalized() * speed
 
-func _physics_process(_delta: float) -> void:
-	print("tick")
+func _physics_process(delta: float) -> void:
 	#----------------#
 	var Charpos: Vector2 = mChar.global_position #the main characters 2d vectoral position
 	var distance: Vector2 = Charpos-global_position #vectoral position of
@@ -58,41 +82,46 @@ func _physics_process(_delta: float) -> void:
 	var radius: float = distance.length() #sqrt((abs(distance.x*distance.x+distance.y))) -- findig the amount of the distance
 	#----------------#
 	random=randf_range(TAU/-6,TAU/6) + previousrandom #define a random angle
-	timer-=_delta
-	phasechange-=_delta
+	timer-=delta
+	phasechange-=delta
 	#----------------#
 	if phasechange <= 0:
 		#----------------#
-		phasechange=randf_range(4,10)
-		if stage ==1:
+		if stage==1:
 			stage=2
-			
-			
+			phasechange=0.9
+			shield.activate(2.0)
 		else:
 			stage=1
 			_shoot(Charpos)
+			phasechange=randf_range(2,5)
 		#----------------#
 		
 	if timer <= 0:
 		timer = delay
-		pos = Charpos + Vector2(cos(random), sin(random)) * (radius+randf_range(600,700))
+		var away_angle: float = (global_position-Charpos).angle()
+		pos = Charpos + Vector2.from_angle(away_angle + randf_range(-PI/3,PI/3)) * randf_range(100,300)
 
 	#----------------#
-	if radius < 600 and stage==1: #dont forget the phases
+	if radius < 400 and stage==1 and timer<=1: #dont forget the phases
 		var direction := ((pos-global_position).normalized())
 		var accel := ACCEL
-		if split_time>0 and direction.dot(velocity.normalized()) < 0.9:
+		if direction.dot(velocity.normalized()) < 0.9:
 			accel=TURN_ACCEL
-		velocity = velocity.move_toward(direction * speed, accel * _delta)
+		velocity = velocity.move_toward(direction * speed, accel * delta)
+		if velocity.length() > speed:
+			velocity = velocity.move_toward(velocity.normalized() * speed, BRAKE * delta)
 	elif radius>1000 and stage==1:
 		var direction := ((Charpos-global_position).normalized())
-		var accel := ACCEL*10
-		speed=10000
-		velocity = velocity.move_toward(direction * speed, accel * _delta)
-		speed=SPEED*10
-		accel = ACCEL
+		velocity = velocity.move_toward(direction * SPRINT_SPEED, ACCEL * 2 * delta)
 	else:
-		velocity = velocity.move_toward(Vector2.ZERO, FRICTION * _delta)
-	print("radius: ", radius, "  stage: ", stage, "  velocity: ", velocity,get_path())
+		velocity = velocity.move_toward(Vector2.ZERO, BRAKE * delta)
 	move_and_slide()
 	_animator()
+	
+func _on_body_entered(body: Node2D) -> void:
+	print("shield touched: ", body.name)
+	if body.name == "Char":
+		print("group members: ", get_tree().get_nodes_in_group("health_ui"))
+		get_tree().call_group("health_ui", "take_damage", 1)
+		queue_free()

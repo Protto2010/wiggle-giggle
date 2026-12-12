@@ -4,7 +4,7 @@ var FRICTION = 700
 var SPEED = 100
 var speed = 10*SPEED
 var TURN_ACCEL := 1000
-var split_time = 1.5
+
 #----------------#
 const delay: float = 0.2
 var timer: float = delay/2
@@ -12,6 +12,8 @@ var pos: Vector2
 var random: float = randf_range(TAU/-2,TAU/2) #define a random angle
 var stage: int = 1
 var phasechange: float = 15
+const BRAKE := 6000.0
+const SPRINT_SPEED := 2500.0
 #----------------#
 @onready var SpiderSprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var mChar: CharacterBody2D = $"../Char"
@@ -22,10 +24,20 @@ var phasechange: float = 15
 func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 
+# animation playback speed follows movement speed:
+# moving at `speed` (normal walk) = 1x, slower = slower, sprinting = faster,
+# clamped so it never crawls or blurs into a flicker
+const ANIM_MIN_SCALE := 0.5
+const ANIM_MAX_SCALE := 2.0
+
 func _animator() -> void:
-	if velocity.length() < 20.0:
+	var move_speed := velocity.length()
+	if move_speed < 20.0:
+		SpiderSprite.speed_scale = 1.0
 		SpiderSprite.play("Wiggle-Idle")
-	elif absf(velocity.x) > absf(velocity.y):
+		return
+	SpiderSprite.speed_scale = clampf(move_speed / speed, ANIM_MIN_SCALE, ANIM_MAX_SCALE)
+	if absf(velocity.x) > absf(velocity.y):
 		SpiderSprite.play("Wiggle-Right" if velocity.x > 0.0 else "Wiggle-Left")
 	else:
 		SpiderSprite.play("Wiggle-Down" if velocity.y > 0.0 else "Wiggle-Up")
@@ -64,7 +76,7 @@ func _physics_process(delta: float) -> void:
 		#----------------#
 		if stage==1:
 			stage=2
-			phasechange=0.5
+			phasechange=0.9
 		else:
 			stage=1
 			_shoot(Charpos)
@@ -80,14 +92,15 @@ func _physics_process(delta: float) -> void:
 	if radius < 850 and stage==1: #dont forget the phases
 		var direction := ((pos-global_position).normalized())
 		var accel := ACCEL
-		if split_time>0 and direction.dot(velocity.normalized()) < 0.9:
+		if direction.dot(velocity.normalized()) < 0.9:
 			accel=TURN_ACCEL
 		velocity = velocity.move_toward(direction * speed, accel * delta)
+		if velocity.length() > speed:
+			velocity = velocity.move_toward(velocity.normalized() * speed, BRAKE * delta)
 	elif radius>1000 and stage==1:
 		var direction := ((Charpos-global_position).normalized())
-		var accel := ACCEL*10
-		velocity = velocity.move_toward(direction * 10000.0, accel * delta)
+		velocity = velocity.move_toward(direction * SPRINT_SPEED, ACCEL * 2 * delta)
 	else:
-		velocity = velocity.move_toward(Vector2.ZERO, FRICTION * delta)
+		velocity = velocity.move_toward(Vector2.ZERO, BRAKE * delta)
 	move_and_slide()
 	_animator()
