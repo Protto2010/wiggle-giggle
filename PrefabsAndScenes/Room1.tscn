@@ -1,8 +1,8 @@
 [gd_scene format=4 uid="uid://c2cqas4tkbs03"]
 
 [ext_resource type="TileSet" uid="uid://d1hrtq73ysprw" path="res://Assets/Tilesets/wall_terrain.tres" id="1_gf3we"]
-[ext_resource type="Texture2D" uid="uid://xfhxpm4s3kig" path="res://Assets/Sprites/Floor/Ekran Resmi 2026-12-10 19.23.11.png" id="2_vowwe"]
 [ext_resource type="Script" uid="uid://dh14sq1cdsawm" path="res://Assets/Scripts/enemyspawner.gd" id="3_dewo4"]
+[ext_resource type="Texture2D" uid="uid://bdetfx1gydoet" path="res://Assets/Sprites/Floor/frame_00000.png" id="floor_bricks"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h40dc"]
 size = Vector2(63.5, 334.375)
@@ -28,9 +28,13 @@ tile_set = ExtResource("1_gf3we")
 
 [node name="Floor" type="Sprite2D" parent="." unique_id=1981893635]
 modulate = Color(0.5211406, 0.5211406, 0.5211405, 1)
+z_index = -1
+texture_repeat = 2
 position = Vector2(1.0000002, 3.8146973e-05)
-scale = Vector2(291.49997, 179.89711)
-texture = ExtResource("2_vowwe")
+scale = Vector2(0.16, 0.16)
+texture = ExtResource("floor_bricks")
+region_enabled = true
+region_rect = Rect2(0, 0, 7287.5, 4497.9)
 
 [node name="Wallcoliders" type="StaticBody2D" parent="." unique_id=258914987]
 
@@ -67,7 +71,7 @@ position = Vector2(130, 122)
 script = ExtResource("3_dewo4")
 
 [node name="Enemyspawner" type="Marker2D" parent="." unique_id=2030473599]
-position = Vector2(-497, 296)
+position = Vector2(-498, 296)
 script = ExtResource("3_dewo4")
 
 [node name="Roomconnectionleft" type="Marker2D" parent="." unique_id=1898239645]

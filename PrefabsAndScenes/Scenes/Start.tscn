@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://bqbr3sngbmtws" path="res://Assets/Sprites/Enemy/circle.svg" id="2_hk4at"]
 [ext_resource type="Texture2D" uid="uid://cjrhvo7va043n" path="res://Assets/Sprites/Wall/frame_00000-2.png" id="2_mgsp1"]
 [ext_resource type="Texture2D" uid="uid://cpr7qwt44i87s" path="res://Assets/Sprites/Wall/frame_00001.png" id="3_hk4at"]
+[ext_resource type="Script" uid="uid://bpr3wlntndtks" path="res://Assets/Scripts/scene_door.gd" id="3_r0yqf"]
 [ext_resource type="Script" uid="uid://d3jlqp0yb47ss" path="res://Assets/Scripts/torso_onfloor.gd" id="4_r0yqf"]
 [ext_resource type="Texture2D" uid="uid://df70loomeut4q" path="res://Assets/Sprites/pickups/sheet copy 2.png" id="5_xmrv4"]
 [ext_resource type="PackedScene" uid="uid://bs23tql8bhn0e" path="res://PrefabsAndScenes/Char.tscn" id="6_wecty"]
@@ -73,6 +74,9 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_door"]
+radius = 74.0
+
 [node name="Node2D" type="Node2D" unique_id=1181123359]
 scale = Vector2(1, 1.0141834)
 
@@ -88,6 +92,14 @@ texture = ExtResource("1_uce5a")
 position = Vector2(1378, -349.0493)
 scale = Vector2(2.3125, 2.3125)
 texture = ExtResource("2_hk4at")
+
+[node name="Area2D" type="Area2D" parent="Area2D" unique_id=1805955413]
+position = Vector2(1381, -346.09125)
+script = ExtResource("3_r0yqf")
+target_scene = "res://PrefabsAndScenes/Scenes/Floor1.tscn"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D/Area2D"]
+shape = SubResource("CircleShape2D_door")
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1441681305]
 tile_map_data = PackedByteArray("AAD+/wAAAgAAAAAAAAD+//7/AgAAAAAAAFADAP7/AgAAAAAAADADAAAAAgAAAAAAAGACAAAAAwAAAAAAAGABAAAAAwAAAAAAAGAAAAAAAwAAAAAAAGD//wAAAwAAAAAAAGD+////AwAAAAAAAAD///7/AwAAAAAAAFAAAP7/AwAAAAAAAFABAP7/AwAAAAAAAFACAP7/AwAAAAAAAFADAP//AwAAAAAAADA=")
