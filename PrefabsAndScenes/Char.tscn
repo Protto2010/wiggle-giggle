@@ -1,0 +1,99 @@
+[gd_scene format=3 uid="uid://bs23tql8bhn0e"]
+
+[ext_resource type="Script" uid="uid://cim1jfbhmm05x" path="res://Assets/Scripts/Charmovement.gd" id="1_8q27n"]
+[ext_resource type="SpriteFrames" uid="uid://bxr7rkhqyx337" path="res://Assets/Animations/Wiggle-idle.tres" id="2_hm46b"]
+[ext_resource type="Script" uid="uid://do72yqx4b0cw3" path="res://Assets/Scripts/health.gd" id="3_v28aq"]
+[ext_resource type="Texture2D" uid="uid://dwy25dtx14onk" path="res://Assets/Sprites/Hearts/full_heart.png" id="4_4eh5i"]
+
+[sub_resource type="GDScript" id="GDScript_0e48y"]
+script/source = "extends AnimatedSprite2D
+	
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4d7sh"]
+size = Vector2(0.37433457, 37.66455)
+
+[node name="Char" type="CharacterBody2D" unique_id=69726041]
+scale = Vector2(0.47999865, 0.48199645)
+motion_mode = 1
+script = ExtResource("1_8q27n")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=725662622]
+z_index = 100
+position = Vector2(-1.9073486e-06, 0)
+scale = Vector2(0.21321952, 0.21321948)
+sprite_frames = ExtResource("2_hm46b")
+animation = &"Wiggle-Idle"
+script = SubResource("GDScript_0e48y")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=683940644]
+z_index = 1
+position = Vector2(-3.9999971, -1.9764211)
+scale = Vector2(277.82632, 3.6332386)
+shape = SubResource("RectangleShape2D_4d7sh")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1537755752]
+limit_enabled = false
+position_smoothing_speed = 2.0
+
+[node name="2D_menu" type="CanvasLayer" parent="." unique_id=612138189]
+
+[node name="Health" type="Control" parent="2D_menu" unique_id=1308832639]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_v28aq")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="2D_menu/Health" unique_id=1379878500]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 406.0
+offset_bottom = 94.65744
+theme_override_constants/separation = 4
+
+[node name="Heart1" type="TextureRect" parent="2D_menu/Health/HBoxContainer" unique_id=214944124]
+layout_mode = 2
+texture = ExtResource("4_4eh5i")
+expand_mode = 3
+
+[node name="Heart2" type="TextureRect" parent="2D_menu/Health/HBoxContainer" unique_id=550543399]
+layout_mode = 2
+texture = ExtResource("4_4eh5i")
+expand_mode = 3
+
+[node name="Heart3" type="TextureRect" parent="2D_menu/Health/HBoxContainer" unique_id=1838324257]
+layout_mode = 2
+texture = ExtResource("4_4eh5i")
+expand_mode = 3
+
+[node name="Heart4" type="TextureRect" parent="2D_menu/Health/HBoxContainer" unique_id=1267884329]
+layout_mode = 2
+texture = ExtResource("4_4eh5i")
+expand_mode = 3
+
+[node name="Heart5" type="TextureRect" parent="2D_menu/Health/HBoxContainer" unique_id=674794810]
+layout_mode = 2
+texture = ExtResource("4_4eh5i")
+expand_mode = 3
+
+[node name="Damage" type="Button" parent="2D_menu/Health" unique_id=55447101]
+visible = false
+layout_mode = 0
+offset_top = 88.0
+offset_right = 336.0
+offset_bottom = 184.0
+text = "Take damage"
+
+[node name="Heal" type="Button" parent="2D_menu/Health" unique_id=1591884322]
+visible = false
+layout_mode = 0
+offset_left = -2.0
+offset_top = 212.0
+offset_right = 334.0
+offset_bottom = 308.0
+text = "Heal
+"

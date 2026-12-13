@@ -5,9 +5,19 @@ const Cylinderbot:=preload("res://Cylinderbot.tscn")
 
 var additionalEmult:int=0 #change ts with floor
 var enemymult:float=randf()+additionalEmult*0.1
-func _ready() -> void:
+var spawned := false
+
+# Called by the room generator when the player walks into this spawner's room.
+func spawn() -> void:
+	if spawned:
+		return
+	spawned = true
 	var scene: PackedScene = Shieldbot if randi_range(1, 2) == 1 else Cylinderbot
 	if enemymult>=0.5:
 		var enemy := scene.instantiate() as CharacterBody2D 
-		enemy.global_position = global_position
-		add_sibling.call_deferred(enemy)
+		# add it next to the room, not inside it: rooms can be flipped, which would mirror the enemy
+		var host := get_parent().get_parent() as Node2D
+		if host == null:
+			host = get_tree().current_scene
+		enemy.position = host.to_local(global_position)
+		host.add_child.call_deferred(enemy)

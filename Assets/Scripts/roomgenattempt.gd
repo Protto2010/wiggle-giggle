@@ -9,49 +9,137 @@ const MAX_ROOMS := 8
 const OPPOSITE := {"left": "right", "right": "left", "up": "down", "down": "up"}
 
 var placed: Array[Rect2] = []   # areas already taken, to stop overlaps
+var used: Dictionary[Marker2D, bool] = {}   # connectors that lead into another room
+
+# Rooms can be placed mirrored, so a room with a "down" exit can also be used
+# as a room with an "up" exit (flipped vertically), and left <-> right.
+const FLIPS: Array[Vector2] = [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]
+const DEAD_END_COLOR := Color(0.07, 0.0, 0.0)   # colour of the caps on unused exits
 
 func _ready() -> void:
 	var start: Node2D = ROOM_SCENES.pick_random().instantiate()
 	_place(start, Vector2.ZERO)
 
-	var open: Array[Node2D] = [start]   # rooms whose connections we still try to fill
+	# Grow from a random room that still has free exits, so the layout
+	# branches out in several directions instead of making one long corridor.
+	var open: Array[Node2D] = [start]
 	var count := 1
 	while not open.is_empty() and count < MAX_ROOMS:
-		var room: Node2D = open.pop_front()
-		for side in OPPOSITE:
-			if count >= MAX_ROOMS:
-				break
-			var con := room.get_node_or_null("Roomconnection" + side) as Marker2D
-			if con == null:
-				continue
-			var next := _try_attach(room, con, OPPOSITE[side])
-			if next:
-				open.append(next)
-				count += 1
+		var room: Node2D = open.pick_random()
+		var free_sides := _free_sides(room)
+		if free_sides.is_empty():
+			open.erase(room)
+			continue
+		var side: String = free_sides.pick_random()
+		var next := _try_attach(room, side)
+		if next:
+			open.append(next)
+			count += 1
 
-# Try every room type (in random order) until one fits at this connector.
-func _try_attach(room: Node2D, con: Marker2D, needed_side: String) -> Node2D:
-	var candidates := ROOM_SCENES.duplicate()
-	candidates.shuffle()
-	for scene: PackedScene in candidates:
-		var next: Node2D = scene.instantiate()
-		var other := next.get_node_or_null("Roomconnection" + needed_side) as Marker2D
+	_seal_unused_exits()
+
+# The marker for a side, taking the room's flip into account
+# (a room flipped horizontally uses its "right" marker as its left exit).
+func _connector(room: Node2D, side: String) -> Marker2D:
+	var node_side := side
+	if room.scale.x < 0 and side in ["left", "right"]:
+		node_side = OPPOSITE[side]
+	if room.scale.y < 0 and side in ["up", "down"]:
+		node_side = OPPOSITE[side]
+	return room.get_node_or_null("Roomconnection" + node_side) as Marker2D
+
+# Sides of this room that have an exit not yet tried.
+func _free_sides(room: Node2D) -> Array[String]:
+	var sides: Array[String] = []
+	for side: String in OPPOSITE:
+		var con := _connector(room, side)
+		if con and not used.has(con) and not con.has_meta("tried"):
+			sides.append(side)
+	return sides
+
+# Try every room type and flip (in random order) until one fits at this exit.
+func _try_attach(room: Node2D, side: String) -> Node2D:
+	var con := _connector(room, side)
+	con.set_meta("tried", true)   # whether it works or not, don't try this exit again
+	var options: Array = []
+	for scene in ROOM_SCENES:
+		for flip in FLIPS:
+			options.append([scene, flip])
+	options.shuffle()
+
+	for option in options:
+		var next: Node2D = option[0].instantiate()
+		next.scale = option[1]
+		var other := _connector(next, OPPOSITE[side])
 		if other == null:
 			next.free()
 			continue
-		# line the new room's connector up with the current room's connector
-		var pos := room.position + con.position - other.position
+		# line the new room's exit up with the current room's exit
+		var pos := room.position + con.position * room.scale - other.position * next.scale
 		if _overlaps(next, pos):
 			next.free()
 			continue
 		_place(next, pos)
+		used[con] = true
+		used[other] = true
 		return next
 	return null
+
+# Exits that never got a room behind them would lead into the void: block them.
+func _seal_unused_exits() -> void:
+	for room in get_children():
+		for child in room.get_children():
+			if child is Marker2D and child.name.begins_with("Roomconnection") and not used.has(child):
+				_add_cap(room, child.position)
+
+func _add_cap(room: Node2D, at: Vector2) -> void:
+	const SIZE := Vector2(240, 240)
+	var shape := RectangleShape2D.new()
+	shape.size = SIZE
+	var col := CollisionShape2D.new()
+	col.shape = shape
+	var look := Polygon2D.new()
+	look.color = DEAD_END_COLOR
+	look.polygon = PackedVector2Array([-SIZE / 2, Vector2(SIZE.x, -SIZE.y) / 2, SIZE / 2, Vector2(-SIZE.x, SIZE.y) / 2])
+	var cap := StaticBody2D.new()
+	cap.name = "ExitCap"
+	cap.position = at
+	cap.add_child(look)
+	cap.add_child(col)
+	room.add_child(cap)
 
 func _place(room: Node2D, pos: Vector2) -> void:
 	room.position = pos
 	add_child(room)
 	placed.append(_rect_of(room, pos))
+	_add_enter_trigger(room)
+
+# An invisible area covering the room's floor. When the player walks in,
+# every enemy spawner in that room spawns its enemy (only the first time).
+const TRIGGER_INSET := 80.0   # keep it inside the walls so standing in a doorway doesn't count
+
+func _add_enter_trigger(room: Node2D) -> void:
+	var r := _local_rect(room).grow(-TRIGGER_INSET)   # room-local rectangle
+	var shape := RectangleShape2D.new()
+	shape.size = r.size
+	var col := CollisionShape2D.new()
+	col.shape = shape
+	col.position = r.get_center()
+
+	var area := Area2D.new()
+	area.name = "EnterTrigger"
+	area.monitorable = false
+	area.add_child(col)
+	area.body_entered.connect(_on_room_entered.bind(room, area))
+	room.add_child(area)
+
+func _on_room_entered(body: Node2D, room: Node2D, area: Area2D) -> void:
+	if not body.is_in_group("player"):
+		return
+	area.set_deferred("monitoring", false)   # one-shot: the room is now active
+	for child in room.get_children():
+		if child.has_method("spawn"):
+			child.spawn()
 
 func _overlaps(room: Node2D, pos: Vector2) -> bool:
 	var r := _rect_of(room, pos).grow(-2)   # shrink a bit so rooms may touch edges
@@ -60,9 +148,11 @@ func _overlaps(room: Node2D, pos: Vector2) -> bool:
 			return true
 	return false
 
-# A room's area = its Floor sprite's rectangle, moved to `pos`.
+# A room's floor rectangle in the room's own coordinates.
+func _local_rect(room: Node2D) -> Rect2:
+	var floor_sprite: Sprite2D = room.get_node("Floor")
+	return floor_sprite.transform * floor_sprite.get_rect()
+
+# The same rectangle in the generator's coordinates, with the room's flip and `pos`.
 func _rect_of(room: Node2D, pos: Vector2) -> Rect2:
-	var floor: Sprite2D = room.get_node("Floor")
-	var r := floor.transform * floor.get_rect()
-	r.position += pos
-	return r
+	return Transform2D(0.0, room.scale, 0.0, pos) * _local_rect(room)
