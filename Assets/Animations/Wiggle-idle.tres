@@ -2,9 +2,46 @@
 
 [ext_resource type="Texture2D" uid="uid://blni1dgtotthw" path="res://Assets/Sprites/Character/Head/rolldown.png" id="1_8g48q"]
 [ext_resource type="Texture2D" uid="uid://bu2ajp5et2g4d" path="res://Assets/Sprites/Character/Head/Wiggle-Idle.png" id="1_ct2t8"]
+[ext_resource type="Texture2D" uid="uid://c2js3b4eb1ojo" path="res://Assets/Sprites/Character/Torsohead/torsohead_launch.png" id="1_fqjns"]
 [ext_resource type="Texture2D" uid="uid://d25g3ots7skck" path="res://Assets/Sprites/Character/Head/rollleft.png" id="2_ovb37"]
 [ext_resource type="Texture2D" uid="uid://bavnh1orlqwxi" path="res://Assets/Sprites/Character/Head/rollyrighty.png" id="4_8g48q"]
 [ext_resource type="Texture2D" uid="uid://dgfofjq4jgi6n" path="res://Assets/Sprites/Character/Head/rollup.png" id="5_fqjns"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vlaiy"]
+atlas = ExtResource("1_fqjns")
+region = Rect2(0, 0, 1280, 720)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_54sx0"]
+atlas = ExtResource("1_fqjns")
+region = Rect2(1280, 0, 1280, 720)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tdfx1"]
+atlas = ExtResource("1_fqjns")
+region = Rect2(2560, 0, 1280, 720)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fiehl"]
+atlas = ExtResource("1_fqjns")
+region = Rect2(0, 720, 1280, 720)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tge6l"]
+atlas = ExtResource("1_fqjns")
+region = Rect2(1280, 720, 1280, 720)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_40ou6"]
+atlas = ExtResource("1_fqjns")
+region = Rect2(2560, 720, 1280, 720)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bjaqi"]
+atlas = ExtResource("1_fqjns")
+region = Rect2(0, 1440, 1280, 720)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i3iil"]
+atlas = ExtResource("1_fqjns")
+region = Rect2(1280, 1440, 1280, 720)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uw0ao"]
+atlas = ExtResource("1_fqjns")
+region = Rect2(2560, 1440, 1280, 720)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hc40m"]
 atlas = ExtResource("1_8g48q")
@@ -144,6 +181,38 @@ region = Rect2(1280, 1440, 1280, 720)
 
 [resource]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vlaiy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_54sx0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tdfx1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fiehl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tge6l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_40ou6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bjaqi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i3iil")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uw0ao")
+}],
+"loop": 1,
+"name": &"Throw-Torso",
+"speed": 9.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_hc40m")

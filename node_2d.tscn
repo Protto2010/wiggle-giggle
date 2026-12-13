@@ -4019,7 +4019,8 @@ z_index = 100
 position = Vector2(-1.9073486e-06, 0)
 scale = Vector2(0.21321952, 0.21321948)
 sprite_frames = ExtResource("2_0e48y")
-animation = &"Wiggle-Idle"
+animation = &"Throw-Torso"
+frame_progress = 0.33157343
 script = SubResource("GDScript_0e48y")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Char" unique_id=1824693122]

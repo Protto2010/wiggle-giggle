@@ -4,6 +4,7 @@ var FRICTION = 700
 var SPEED = 20
 var speed = 10*SPEED
 var TURN_ACCEL := 1000
+var health:int=2
 #----------------#
 const delay: float = 2
 var timer: float = delay/2
@@ -33,6 +34,7 @@ var hurtbox: Area2D
 var touch_cooldown := 0.0
 
 func _ready() -> void:
+	add_to_group("enemy")
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	_make_shield()
 	_make_hurtbox()
@@ -87,7 +89,13 @@ func _animator() -> void:
 		Sprite.play("Wiggle-Right" if velocity.x > 0.0 else "Wiggle-Left")
 	else:
 		Sprite.play("Wiggle-Down" if velocity.y > 0.0 else "Wiggle-Up")
-		
+
+func hurtsp()->void:
+	if health>0:
+		health-=1
+	else:
+		queue_free()
+
 func _physics_process(delta: float) -> void:
 	timer-=delta
 	#----------------#

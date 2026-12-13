@@ -42,31 +42,39 @@ position = Vector2(1.0000002, 3.8146973e-05)
 scale = Vector2(291.49997, 179.89711)
 texture = ExtResource("2_vowwe")
 
-[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=258914987]
+[node name="Wallcoliders" type="StaticBody2D" parent="." unique_id=258914987]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1637510637]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wallcoliders" unique_id=1637510637]
 position = Vector2(-617, -181)
 shape = SubResource("RectangleShape2D_h40dc")
 
-[node name="CollisionShape2D2" type="CollisionShape2D" parent="StaticBody2D" unique_id=1732557397]
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Wallcoliders" unique_id=1732557397]
 position = Vector2(-615, 289.8125)
 shape = SubResource("RectangleShape2D_h40dc")
 
-[node name="CollisionShape2D3" type="CollisionShape2D" parent="StaticBody2D" unique_id=1273319173]
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="Wallcoliders" unique_id=1273319173]
 position = Vector2(625.5, -9.5)
 shape = SubResource("RectangleShape2D_nhdnx")
 
-[node name="CollisionShape2D4" type="CollisionShape2D" parent="StaticBody2D" unique_id=549710595]
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="Wallcoliders" unique_id=549710595]
 position = Vector2(-3, -395.5)
 shape = SubResource("RectangleShape2D_2j1pa")
 
-[node name="CollisionShape2D5" type="CollisionShape2D" parent="StaticBody2D" unique_id=2123036176]
+[node name="CollisionShape2D5" type="CollisionShape2D" parent="Wallcoliders" unique_id=2123036176]
 position = Vector2(193, 395)
 shape = SubResource("RectangleShape2D_ii86w")
 
-[node name="CollisionShape2D6" type="CollisionShape2D" parent="StaticBody2D" unique_id=727494048]
+[node name="CollisionShape2D6" type="CollisionShape2D" parent="Wallcoliders" unique_id=727494048]
 position = Vector2(-467.5, 397.5)
 shape = SubResource("RectangleShape2D_xqi7c")
+
+[node name="Enemyspawner3" type="Marker2D" parent="." unique_id=1911350862]
+position = Vector2(-250, -215)
+script = ExtResource("3_dewo4")
+
+[node name="Enemyspawner2" type="Marker2D" parent="." unique_id=2050765496]
+position = Vector2(130, 122)
+script = ExtResource("3_dewo4")
 
 [node name="Enemyspawner" type="Marker2D" parent="." unique_id=2030473599]
 position = Vector2(-497, 296)

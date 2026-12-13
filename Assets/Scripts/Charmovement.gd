@@ -21,7 +21,7 @@ var cantpickup = 0
 var boost_time = 0
 const ANIM_MIN_SCALE := 0.5
 const ANIM_MAX_SCALE := 4.0
-
+var throwing:bool=false
 @onready var Head: AnimatedSprite2D = $"AnimatedSprite2D"
 @onready var Torsohead: Area2D = $"../Torsoonfloor"
 func _ready() -> void:
@@ -72,7 +72,8 @@ func _physics_process(delta: float) -> void:
 
 
 	move_and_slide()
-	_animator()
+	if throwing==false:
+		_animator()
 	
 
 #Torsohead STATS
@@ -83,6 +84,7 @@ func become_torsohead():
 	ACCEL = 15000
 	Head.scale = Vector2(0.45,0.45)
 	has_torso = true
+	
 func _on_torsoonfloor_body_entered(body: Node2D) -> void:
 	if cantpickup > 0:
 		return
@@ -93,18 +95,20 @@ func _on_torsoonfloor_body_entered(body: Node2D) -> void:
 	
 #THROW IS HERE !  !  ! ! ! ! ! ! ! ! !  ! !
 func throw_torso(direction):
+	
 	Torsohead.global_position = Head.global_position
 	Torsohead.VELOCITY = direction * THROW_SPEED
 	Torsohead.visible = true
 	has_torso = false
 	become_head()
+	throwing=true
+	Head.play("Throw-Torso")
 	SPEED = 1200
 	ACCEL = 15000
 	boost_time = 1.6
-	cantpickup = 0.5
+	cantpickup = 0.2
 	Torsohead.monitoring = true
-	
+	get_tree().create_timer(0.5).timeout.connect(func(): throwing = false)
 		
 		
 #velocity = velocity.move_toward(direction * SPEED, accel * delta)
-		

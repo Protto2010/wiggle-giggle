@@ -4,6 +4,7 @@ var FRICTION = 700
 var SPEED = 100
 var speed = 10*SPEED
 var TURN_ACCEL := 1000
+var health:float=3
 #----------------#
 const delay: float = 8
 var timer: float = delay/2
@@ -23,6 +24,7 @@ const SPRINT_SPEED := 2500.0
 var shield: EnemyShield
 
 func _ready() -> void:
+	add_to_group("enemy")
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	_make_shield()
 
@@ -118,7 +120,13 @@ func _physics_process(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, BRAKE * delta)
 	move_and_slide()
 	_animator()
-	
+
+func hurtsh()->void:
+	if health>0:
+		health-=1
+	else:
+		queue_free()
+
 func _on_body_entered(body: Node2D) -> void:
 	print("shield touched: ", body.name)
 	if body.name == "Char":
