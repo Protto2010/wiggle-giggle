@@ -34,6 +34,5 @@ func deactivate() -> void:
 	set_deferred("monitoring", false)
 
 func _on_body_entered(body: Node2D) -> void:
-	print("shield touched: ", body.name)
-	if body.name == "Char":
+	if body.is_in_group("player"):
 		get_tree().call_group("health_ui", "take_damage", 1)

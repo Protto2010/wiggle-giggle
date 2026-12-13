@@ -1,7 +1,7 @@
 extends Enemy   # health + hurt() live in enemy.gd
 var ACCEL := 8000
 var FRICTION = 700
-var SPEED = 100
+var SPEED = 60          # flees at 600: faster than walking (500), slower than dashing (900)
 var speed = 10*SPEED
 var TURN_ACCEL := 1000
 #----------------#

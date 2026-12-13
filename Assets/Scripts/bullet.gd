@@ -10,8 +10,8 @@ func _physics_process(delta: float) -> void:
 	position += velocity * delta
 
 func _on_body_entered(body: Node2D) -> void:
-	print("bullet touched: ", body.name)
-	if body.name == "Char":
-		print("group members: ", get_tree().get_nodes_in_group("health_ui"))
+	if body.is_in_group("player"):
 		get_tree().call_group("health_ui", "take_damage", 1)
+		queue_free()
+	elif body is StaticBody2D:   # walls stop bullets
 		queue_free()

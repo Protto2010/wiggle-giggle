@@ -56,7 +56,6 @@ func _make_hurtbox() -> void:
 func _hurt_player_on_touch(delta: float) -> void:
 	touch_cooldown -= delta
 	if touch_cooldown <= 0.0 and hurtbox.overlaps_body(mChar):
-		print("cylinder touched: ", mChar.name)
 		get_tree().call_group("health_ui", "take_damage", 1)
 		touch_cooldown = TOUCH_DAMAGE_INTERVAL
 

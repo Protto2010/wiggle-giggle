@@ -432,7 +432,20 @@ func use_door(door: Area2D) -> void:
 	if target == null:
 		return
 	_cooldown = TELEPORT_COOLDOWN
-	_enter_room(other, target.global_position - target.normal * _tile_size(other) * 2.5)
+	var at: Vector2 = target.global_position - target.normal * _tile_size(other) * 2.5
+	_bring_torso(other, at)
+	_enter_room(other, at)
+
+
+## A torso left lying on the floor comes along to the next room. Log bots only
+## break from a thrown torso, so without this a room of them would trap you.
+func _bring_torso(r: Room, at: Vector2) -> void:
+	var torso := get_tree().get_first_node_in_group("torso") as Node2D
+	if torso == null or not torso.visible:   # hidden = the player is carrying it
+		return
+	var p := free_point(r, at - Vector2(0, 160), Vector2(100, 100))
+	torso.global_position = p if p != Vector2.INF else at
+	torso.set("VELOCITY", Vector2.ZERO)
 
 
 func _enter_room(r: Room, at: Vector2) -> void:

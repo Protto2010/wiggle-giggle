@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://bdetfx1gydoet" path="res://Assets/Sprites/Floor/frame_00000.png" id="3_3mo0p"]
 [ext_resource type="PackedScene" uid="uid://xbpkgyys41jw" path="res://PrefabsAndScenes/Spiderbot.tscn" id="4_4u4px"]
 
+[ext_resource type="PackedScene" path="res://PrefabsAndScenes/Torso.tscn" id="9_torso"]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_o6nwg"]
 size = Vector2(63.5, 730)
 
@@ -57,3 +59,6 @@ shape = SubResource("RectangleShape2D_bhnx5")
 
 [node name="Spideybot" parent="." unique_id=845409176 instance=ExtResource("4_4u4px")]
 position = Vector2(-478.88293, 403.53973)
+
+[node name="Torsoonfloor" parent="." instance=ExtResource("9_torso")]
+position = Vector2(260, 0)
