@@ -113,7 +113,8 @@ func _shoot(target: Vector2) -> void:
 	bullet.add_child(col)
 
 	var sprite := Sprite2D.new()
-	sprite.texture = preload("res://Assets/Sprites/Enemy/circle.svg")
+	sprite.texture = preload("res://Assets/Sprites/Enemy/cannonball.png")   # the ball from the missile art
+	sprite.scale = Vector2.ONE * 72.0 / sprite.texture.get_width()   # a bit wider than the 64 px hitbox, so the outline shows
 	bullet.add_child(sprite)
 
 	get_parent().add_child(bullet)                       # not add_child(): it would follow the enemy
