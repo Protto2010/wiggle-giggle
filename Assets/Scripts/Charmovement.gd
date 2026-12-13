@@ -28,6 +28,8 @@ func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 
 func _animator() -> void:
+	if has_torso == true:
+		Head.play("Wiggle-Idle")
 	var move_speed := velocity.length()
 	if move_speed < 20.0:
 		Head.speed_scale = 1.0
