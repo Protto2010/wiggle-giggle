@@ -33,6 +33,12 @@ version_control/autoload_on_startup=true
 
 enabled=PackedStringArray("res://addons/mfg_git/plugin.cfg")
 
+[file_customization]
+
+folder_colors={
+"res://PrefabsAndScenes/": "red"
+}
+
 [input]
 
 move_left={

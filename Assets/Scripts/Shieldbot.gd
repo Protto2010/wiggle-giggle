@@ -1,10 +1,9 @@
-extends CharacterBody2D
+extends Enemy   # health + hurt() live in enemy.gd
 var ACCEL := 80000
 var FRICTION = 700
 var SPEED = 100
 var speed = 10*SPEED
 var TURN_ACCEL := 1000
-var health:float=3
 #----------------#
 const delay: float = 8
 var timer: float = delay/2
@@ -16,12 +15,16 @@ const BRAKE := 6000.0
 const SPRINT_SPEED := 2500.0
 #----------------#
 @onready var Sprite: AnimatedSprite2D = $AnimatedSprite2D
-@onready var mChar: CharacterBody2D = $"../Char"
+@onready var mChar: CharacterBody2D = get_tree().get_first_node_in_group("player")
 #phase1 Keep distance from player
 #phase2 stand still(0.5s) and fire bullet
 #phase3 deploy a shield that hurts the player when interacted(2s)
 
 var shield: EnemyShield
+
+# bumping does nothing while the shield bubble is up
+func can_be_hurt() -> bool:
+	return not (shield and shield.visible)
 
 func _ready() -> void:
 	add_to_group("enemy")
@@ -45,17 +48,22 @@ func _make_shield() -> void:
 const ANIM_MIN_SCALE := 0.5
 const ANIM_MAX_SCALE := 2.0
 
+# Plays `anim` if this sprite has it, otherwise keeps playing its own animation
+# (the bots only have one animation each, e.g. "walk" or "default").
+func _play(anim: StringName) -> void:
+	Sprite.play(anim if Sprite.sprite_frames.has_animation(anim) else Sprite.animation)
+
 func _animator() -> void:
 	var move_speed := velocity.length()
 	if move_speed < 20.0:
 		Sprite.speed_scale = 1.0
-		Sprite.play("Wiggle-Idle")
+		_play("Wiggle-Idle")
 		return
 	Sprite.speed_scale = clampf(move_speed / speed, ANIM_MIN_SCALE, ANIM_MAX_SCALE)
 	if absf(velocity.x) > absf(velocity.y):
-		Sprite.play("Wiggle-Right" if velocity.x > 0.0 else "Wiggle-Left")
+		_play("Wiggle-Right" if velocity.x > 0.0 else "Wiggle-Left")
 	else:
-		Sprite.play("Wiggle-Down" if velocity.y > 0.0 else "Wiggle-Up")
+		_play("Wiggle-Down" if velocity.y > 0.0 else "Wiggle-Up")
 		
 func _shoot(target: Vector2) -> void:
 	var bullet := Area2D.new()
@@ -77,6 +85,8 @@ func _shoot(target: Vector2) -> void:
 	bullet.velocity = (target - bullet.global_position).normalized() * speed
 
 func _physics_process(delta: float) -> void:
+	if not is_instance_valid(mChar):
+		return
 	#----------------#
 	var Charpos: Vector2 = mChar.global_position #the main characters 2d vectoral position
 	var distance: Vector2 = Charpos-global_position #vectoral position of
@@ -121,11 +131,6 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_animator()
 
-func hurtsh()->void:
-	if health>0:
-		health-=1
-	else:
-		queue_free()
 
 func _on_body_entered(body: Node2D) -> void:
 	print("shield touched: ", body.name)

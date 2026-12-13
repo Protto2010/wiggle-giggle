@@ -1,0 +1,89 @@
+[gd_scene format=4 uid="uid://cjx3p1mt34aci"]
+
+[ext_resource type="TileSet" uid="uid://d1hrtq73ysprw" path="res://Assets/Tilesets/wall_terrain.tres" id="1_e7hwi"]
+[ext_resource type="Texture2D" uid="uid://xfhxpm4s3kig" path="res://Assets/Sprites/Floor/Ekran Resmi 2026-12-10 19.23.11.png" id="2_r5436"]
+[ext_resource type="Script" uid="uid://dh14sq1cdsawm" path="res://Assets/Scripts/enemyspawner.gd" id="3_6wlgw"]
+
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Floor/frame_00000.png" id="floor_bricks"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vfumt"]
+size = Vector2(63.5, 334.375)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7swj0"]
+size = Vector2(77, 595)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ekp6o"]
+size = Vector2(1255, 73)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2vxxu"]
+size = Vector2(784, 70)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hfud4"]
+size = Vector2(192, 75)
+
+[node name="Room2" type="Node2D" unique_id=546974502]
+
+[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1873460196]
+scale = Vector2(-0.16, -0.16)
+tile_map_data = PackedByteArray("AAAFAAMAAAAAAAMAAAAFAP7/AAAEAAIAAAAFAP3/AAAFAAIAAAAFAPz/AAAEAAEAAAAEAAMAAAADAAEAAAAEAPz/AAADAAEAAAADAAMAAAADAAEAAAACAAMAAAADAAEAAAABAAMAAAADAAEAAAABAPz/AAADAAEAAAAAAAMAAAADAAEAAAAAAPz/AAADAAEAAAD//wMAAAADAAEAAAD///z/AAADAAEAAAD+/wMAAAADAAEAAAD+//z/AAADAAEAAAD9/wMAAAADAAEAAAD9//z/AAAEAAIAAAD8/wMAAAADAAEAAAD7/wMAAAADAAEAAAD7//z/AAAAAAMAAAD6/wMAAAADAAEAAAD6/wEAAAAAAAMAAAD6/wAAAAAFAAIAAAD6////AAAFAAIAAAD6//7/AAAFAAIAAAD6//3/AAAFAAIAAAD6//z/AAAGAAAAAAAFAAAAAAAGAAAAAAAGAAAAAAAHAAAAAAAGAP7/AAAHAAAAAAAFAAIAAAAFAAIAAAAFAAEAAAAFAAIAAAD5/wMAAAAEAAAAAAD5/wEAAAAEAAAAAAACAPz/AAADAAEAAAADAPz/AAADAAEAAAD9//v/AAAFAAAAAAD7//v/AAAFAAAAAAA=")
+tile_set = ExtResource("1_e7hwi")
+
+[node name="Floor" type="Sprite2D" parent="." unique_id=1709154515]
+z_index = -1
+texture_repeat = 2
+modulate = Color(0.5211406, 0.5211406, 0.5211405, 1)
+position = Vector2(1.0000002, 3.8146973e-05)
+scale = Vector2(0.16, 0.16)
+texture = ExtResource("floor_bricks")
+region_enabled = true
+region_rect = Rect2(0, 0, 7287.5, 4497.9)
+
+[node name="Wallcoliders" type="StaticBody2D" parent="." unique_id=1087930359]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Wallcoliders" unique_id=482491094]
+position = Vector2(-617, -181)
+shape = SubResource("RectangleShape2D_vfumt")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Wallcoliders" unique_id=1162048304]
+position = Vector2(-615, 289.8125)
+shape = SubResource("RectangleShape2D_vfumt")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="Wallcoliders" unique_id=2046642750]
+position = Vector2(625.5, 62.5)
+shape = SubResource("RectangleShape2D_7swj0")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="Wallcoliders" unique_id=354946401]
+position = Vector2(36.5, -395.5)
+shape = SubResource("RectangleShape2D_ekp6o")
+
+[node name="CollisionShape2D5" type="CollisionShape2D" parent="Wallcoliders" unique_id=2068748250]
+position = Vector2(-194, 396)
+shape = SubResource("RectangleShape2D_2vxxu")
+
+[node name="CollisionShape2D6" type="CollisionShape2D" parent="Wallcoliders" unique_id=874422454]
+position = Vector2(566, 398)
+shape = SubResource("RectangleShape2D_hfud4")
+
+[node name="Enemyspawner4" type="Marker2D" parent="." unique_id=1939791788]
+position = Vector2(-442, -238)
+script = ExtResource("3_6wlgw")
+
+[node name="Enemyspawner3" type="Marker2D" parent="." unique_id=1910070204]
+position = Vector2(264, -200)
+script = ExtResource("3_6wlgw")
+
+[node name="Enemyspawner2" type="Marker2D" parent="." unique_id=626806742]
+position = Vector2(6, 42)
+script = ExtResource("3_6wlgw")
+
+[node name="Enemyspawner" type="Marker2D" parent="." unique_id=849000154]
+position = Vector2(-497, 296)
+script = ExtResource("3_6wlgw")
+
+[node name="Roomconnectionleft" type="Marker2D" parent="." unique_id=1726625467]
+position = Vector2(-701, 50)
+
+[node name="Roomconnectiondown" type="Marker2D" parent="." unique_id=905441863]
+position = Vector2(401, 475)
+
+[node name="Roomconnectionright" type="Marker2D" parent="." unique_id=84060172]
+position = Vector2(682, -296)

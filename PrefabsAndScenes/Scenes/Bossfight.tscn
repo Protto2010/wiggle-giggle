@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://PrefabsAndScenes/roomgenerator.tscn" id="1_gen"]
+[ext_resource type="PackedScene" path="res://PrefabsAndScenes/Char.tscn" id="2_char"]
+[ext_resource type="PackedScene" path="res://PrefabsAndScenes/Torso.tscn" id="3_torso"]
+
+[node name="Bossfight" type="Node2D"]
+
+[node name="Roomgenerator" parent="." instance=ExtResource("1_gen")]
+max_rooms = 1
+floor_number = 3
+exit_scene = ""
+
+[node name="Torsoonfloor" parent="." instance=ExtResource("3_torso")]
+position = Vector2(220, 0)
+
+[node name="Char" parent="." instance=ExtResource("2_char")]
+
+[node name="Label" type="Label" parent="."]
+offset_left = -300.0
+offset_top = -250.0
+offset_right = 300.0
+offset_bottom = -180.0
+theme_override_font_sizes/font_size = 48
+text = "BOSS FIGHT (placeholder)"
+horizontal_alignment = 1

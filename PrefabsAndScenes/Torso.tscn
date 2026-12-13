@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/torso_onfloor.gd" id="1_torso"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/pickups/sheet copy 2.png" id="2_sheet"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_torso"]
+radius = 48.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 1280, 720)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b"]
+atlas = ExtResource("2_sheet")
+region = Rect2(1280, 0, 1280, 720)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_torso"]
+animations = [{
+"frames": [{
+"duration": 4.0,
+"texture": SubResource("AtlasTexture_a")
+}, {
+"duration": 4.0,
+"texture": SubResource("AtlasTexture_b")
+}],
+"loop": true,
+"name": &"Torso-onfloor-idle",
+"speed": 8.0
+}]
+
+[node name="Torsoonfloor" type="Area2D"]
+script = ExtResource("1_torso")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_torso")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.29702094, 0.29702094)
+sprite_frames = SubResource("SpriteFrames_torso")
+animation = &"Torso-onfloor-idle"
+autoplay = "Torso-onfloor-idle"

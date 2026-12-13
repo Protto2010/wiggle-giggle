@@ -22,6 +22,9 @@ animations = [{
 
 [node name="Cylinderbot" type="CharacterBody2D" unique_id=1960158735]
 script = ExtResource("1_ra8rv")
+health = 2
+hurt_by_bump = false
+hurt_by_torso = true
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=686516634]
 z_index = 1

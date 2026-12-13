@@ -1,11 +1,10 @@
-extends CharacterBody2D
+extends Enemy   # health + hurt() live in enemy.gd
 var ACCEL := 80000
 var FRICTION = 700
 var SPEED = 20
 var speed = 10*SPEED
 var TURN_ACCEL := 1000
-var health:int=2
-#----------------#
+#----------------# ts aint ai
 const delay: float = 2
 var timer: float = delay/2
 var pos: Vector2 
@@ -20,7 +19,7 @@ var direction:Vector2=Vector2.ZERO
 var rand=randi_range(1,4)
 #----------------#
 @onready var Sprite: AnimatedSprite2D = $AnimatedSprite2D
-@onready var mChar: CharacterBody2D = $"../Char"
+@onready var mChar: CharacterBody2D = get_tree().get_first_node_in_group("player")
 #phase1 Keep distance from player
 #phase2 stand still(0.5s) and fire bullet
 #phase3 deploy a shield that hurts the player when interacted(2s)
@@ -78,25 +77,27 @@ func _make_shield() -> void:
 const ANIM_MIN_SCALE := 0.5
 const ANIM_MAX_SCALE := 2.0
 
+# Plays `anim` if this sprite has it, otherwise keeps playing its own animation
+# (the bots only have one animation each, e.g. "walk" or "default").
+func _play(anim: StringName) -> void:
+	Sprite.play(anim if Sprite.sprite_frames.has_animation(anim) else Sprite.animation)
+
 func _animator() -> void:
 	var move_speed := velocity.length()
 	if move_speed < 20.0:
 		Sprite.speed_scale = 1.0
-		Sprite.play("Wiggle-Idle")
+		_play("Wiggle-Idle")
 		return
 	Sprite.speed_scale = clampf(move_speed / speed, ANIM_MIN_SCALE, ANIM_MAX_SCALE)
 	if absf(velocity.x) > absf(velocity.y):
-		Sprite.play("Wiggle-Right" if velocity.x > 0.0 else "Wiggle-Left")
+		_play("Wiggle-Right" if velocity.x > 0.0 else "Wiggle-Left")
 	else:
-		Sprite.play("Wiggle-Down" if velocity.y > 0.0 else "Wiggle-Up")
+		_play("Wiggle-Down" if velocity.y > 0.0 else "Wiggle-Up")
 
-func hurtsp()->void:
-	if health>0:
-		health-=1
-	else:
-		queue_free()
 
 func _physics_process(delta: float) -> void:
+	if not is_instance_valid(mChar):
+		return
 	timer-=delta
 	#----------------#
 	if timer <= 0:

@@ -1,0 +1,31 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" uid="uid://chfe13j6rlck0" path="res://Assets/Sprites/Character/Hands/sheet copy 3.png" id="1_lhand"]
+[ext_resource type="Texture2D" uid="uid://c5sur18mpiav7" path="res://Assets/Sprites/Character/Hands/sheet copy 4.png" id="2_rhand"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lhand"]
+atlas = ExtResource("1_lhand")
+region = Rect2(0, 0, 1280, 720)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rhand"]
+atlas = ExtResource("2_rhand")
+region = Rect2(0, 0, 1280, 720)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lhand")
+}],
+"loop": true,
+"name": &"LHand",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rhand")
+}],
+"loop": true,
+"name": &"RHand",
+"speed": 5.0
+}]
