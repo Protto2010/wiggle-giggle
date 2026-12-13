@@ -1,15 +1,22 @@
 extends Node2D
 
 const ROOM_SCENES: Array[PackedScene] = [
-	preload("res://Room1.tscn"),
-	preload("res://Room2.tscn"),
+	preload("res://PrefabsAndScenes/Room1.tscn"),
+	preload("res://PrefabsAndScenes/Room2.tscn"),
 ]
-const MAX_ROOMS := 8
+@export var max_rooms := 8
+@export var floor_number := 1                    # later floors spawn more enemies
+## Scene the exit in the ending room leads to (next floor or the boss fight). Empty = no exit.
+@export_file("*.tscn") var exit_scene: String = ""
+const SCENE_DOOR := preload("res://PrefabsAndScenes/SceneDoor.tscn")
 # which connector the NEW room needs, for each side of the current room
 const OPPOSITE := {"left": "right", "right": "left", "up": "down", "down": "up"}
 
 var placed: Array[Rect2] = []   # areas already taken, to stop overlaps
 var used: Dictionary[Marker2D, bool] = {}   # connectors that lead into another room
+var links: Dictionary[Node2D, Array] = {}   # room -> rooms it connects to
+var start_room: Node2D
+var exit_room: Node2D
 
 # Rooms can be placed mirrored, so a room with a "down" exit can also be used
 # as a room with an "up" exit (flipped vertically), and left <-> right.
@@ -19,12 +26,13 @@ const DEAD_END_COLOR := Color(0.07, 0.0, 0.0)   # colour of the caps on unused e
 func _ready() -> void:
 	var start: Node2D = ROOM_SCENES.pick_random().instantiate()
 	_place(start, Vector2.ZERO)
+	start_room = start
 
 	# Grow from a random room that still has free exits, so the layout
 	# branches out in several directions instead of making one long corridor.
 	var open: Array[Node2D] = [start]
 	var count := 1
-	while not open.is_empty() and count < MAX_ROOMS:
+	while not open.is_empty() and count < max_rooms:
 		var room: Node2D = open.pick_random()
 		var free_sides := _free_sides(room)
 		if free_sides.is_empty():
@@ -37,6 +45,33 @@ func _ready() -> void:
 			count += 1
 
 	_seal_unused_exits()
+	# the room you start in is safe: no enemies
+	start.get_node("EnterTrigger").queue_free()
+	_add_exit()
+
+# Dead ends are rooms with only one way in. The dead end farthest from the
+# start becomes the ending room and gets the exit to the next floor / boss fight.
+func _add_exit() -> void:
+	if exit_scene == "" or links.size() < 2:
+		return
+	var dist := {start_room: 0}   # rooms away from the start (breadth-first search)
+	var queue: Array[Node2D] = [start_room]
+	while not queue.is_empty():
+		var room: Node2D = queue.pop_front()
+		for other: Node2D in links[room]:
+			if not dist.has(other):
+				dist[other] = dist[room] + 1
+				queue.append(other)
+	var dead_ends := links.keys().filter(func(r): return r != start_room and links[r].size() == 1)
+	var candidates: Array = dead_ends if not dead_ends.is_empty() else links.keys().filter(func(r): return r != start_room)
+	candidates.sort_custom(func(a, b): return dist[a] > dist[b])
+	exit_room = candidates[0]
+
+	var door := SCENE_DOOR.instantiate()
+	door.name = "ExitDoor"
+	door.target_scene = exit_scene
+	door.position = _local_rect(exit_room).get_center()
+	exit_room.add_child(door)
 
 # The marker for a side, taking the room's flip into account
 # (a room flipped horizontally uses its "right" marker as its left exit).
@@ -82,6 +117,8 @@ func _try_attach(room: Node2D, side: String) -> Node2D:
 		_place(next, pos)
 		used[con] = true
 		used[other] = true
+		links[room].append(next)
+		links[next].append(room)
 		return next
 	return null
 
@@ -112,6 +149,7 @@ func _place(room: Node2D, pos: Vector2) -> void:
 	room.position = pos
 	add_child(room)
 	placed.append(_rect_of(room, pos))
+	links[room] = []
 	_add_enter_trigger(room)
 
 # An invisible area covering the room's floor. When the player walks in,

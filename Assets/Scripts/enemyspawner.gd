@@ -1,7 +1,7 @@
 extends Marker2D
 
-const Shieldbot:=preload("res://Shieldbot.tscn")
-const Cylinderbot:=preload("res://Cylinderbot.tscn")
+const Shieldbot:=preload("res://PrefabsAndScenes/Shieldbot.tscn")
+const Cylinderbot:=preload("res://PrefabsAndScenes/Cylinderbot.tscn")
 
 var additionalEmult:int=0 #change ts with floor
 var enemymult:float=randf()+additionalEmult*0.1
@@ -12,6 +12,11 @@ func spawn() -> void:
 	if spawned:
 		return
 	spawned = true
+	# more enemies on later floors: the room generator knows which floor this is
+	var generator := get_parent().get_parent()
+	if generator and "floor_number" in generator:
+		additionalEmult = generator.floor_number - 1
+		enemymult = randf() + additionalEmult * 0.1
 	var scene: PackedScene = Shieldbot if randi_range(1, 2) == 1 else Cylinderbot
 	if enemymult>=0.5:
 		var enemy := scene.instantiate() as CharacterBody2D 

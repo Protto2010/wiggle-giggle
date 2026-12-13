@@ -1,10 +1,9 @@
-extends CharacterBody2D
+extends Enemy   # health + hurt() live in enemy.gd
 var ACCEL := 80000
 var FRICTION = 700
 var SPEED = 100
 var speed = 10*SPEED
 var TURN_ACCEL := 1000
-var health:float=3
 #----------------#
 const delay: float = 8
 var timer: float = delay/2
@@ -22,6 +21,10 @@ const SPRINT_SPEED := 2500.0
 #phase3 deploy a shield that hurts the player when interacted(2s)
 
 var shield: EnemyShield
+
+# bumping does nothing while the shield bubble is up
+func can_be_hurt() -> bool:
+	return not (shield and shield.visible)
 
 func _ready() -> void:
 	add_to_group("enemy")
@@ -128,11 +131,6 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_animator()
 
-func hurtsh()->void:
-	if health>0:
-		health-=1
-	else:
-		queue_free()
 
 func _on_body_entered(body: Node2D) -> void:
 	print("shield touched: ", body.name)

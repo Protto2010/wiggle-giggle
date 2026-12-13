@@ -1,10 +1,9 @@
-extends CharacterBody2D
+extends Enemy   # health + hurt() live in enemy.gd
 var ACCEL := 8000
 var FRICTION = 700
 var SPEED = 100
 var speed = 10*SPEED
 var TURN_ACCEL := 1000
-var health:int=8
 #----------------#
 const delay: float = 0.2
 var timer: float = delay/2
@@ -112,9 +111,3 @@ func _physics_process(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, BRAKE * delta)
 	move_and_slide()
 	_animator()
-
-func hurtsp()->void:
-	if health>0:
-		health-=1
-	else:
-		queue_free()

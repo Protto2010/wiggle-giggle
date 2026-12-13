@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Assets/Scripts/scene_door.gd" id="1_door"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Boxes/strong_box.png" id="2_box"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
+size = Vector2(220, 220)
+
+[node name="SceneDoor" type="Area2D"]
+monitorable = false
+script = ExtResource("1_door")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.12, 0.12)
+texture = ExtResource("2_box")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_door")

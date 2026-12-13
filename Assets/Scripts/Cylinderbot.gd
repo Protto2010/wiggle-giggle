@@ -1,11 +1,10 @@
-extends CharacterBody2D
+extends Enemy   # health + hurt() live in enemy.gd
 var ACCEL := 80000
 var FRICTION = 700
 var SPEED = 20
 var speed = 10*SPEED
 var TURN_ACCEL := 1000
-var health:int=2
-#----------------#
+#----------------# ts aint ai
 const delay: float = 2
 var timer: float = delay/2
 var pos: Vector2 
@@ -95,11 +94,6 @@ func _animator() -> void:
 	else:
 		_play("Wiggle-Down" if velocity.y > 0.0 else "Wiggle-Up")
 
-func hurtsp()->void:
-	if health>0:
-		health-=1
-	else:
-		queue_free()
 
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(mChar):
