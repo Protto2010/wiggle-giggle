@@ -29,7 +29,7 @@ tile_set = ExtResource("2_ptlvu")
 [node name="Floor" type="Sprite2D" parent="." unique_id=1810549373]
 modulate = Color(0.5211406, 0.5211406, 0.5211405, 1)
 z_index = -1
-texture_repeat = 2
+texture_repeat = 3
 position = Vector2(1.0000002, 3.8146973e-05)
 scale = Vector2(1.1072001, 1.1072001)
 texture = ExtResource("3_3mo0p")
