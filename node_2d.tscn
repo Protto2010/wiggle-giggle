@@ -12,7 +12,9 @@
 [ext_resource type="TileSet" uid="uid://d1hrtq73ysprw" path="res://Assets/Tilesets/wall_terrain.tres" id="9_0h7mo"]
 [ext_resource type="Texture2D" uid="uid://df70loomeut4q" path="res://Assets/Sprites/pickups/sheet copy 2.png" id="9_ir8iy"]
 [ext_resource type="Script" uid="uid://do72yqx4b0cw3" path="res://Assets/Scripts/health.gd" id="10_health"]
+[ext_resource type="Texture2D" uid="uid://chfe13j6rlck0" path="res://Assets/Sprites/Character/Hands/sheet copy 3.png" id="11_d2bti"]
 [ext_resource type="Texture2D" uid="uid://dwy25dtx14onk" path="res://Assets/Sprites/Hearts/full_heart.png" id="11_heart"]
+[ext_resource type="Texture2D" uid="uid://c5sur18mpiav7" path="res://Assets/Sprites/Character/Hands/sheet copy 4.png" id="12_ta5nu"]
 
 [sub_resource type="GDScript" id="GDScript_0e48y"]
 script/source = "extends AnimatedSprite2D
@@ -3935,7 +3937,15 @@ sources/2 = SubResource("TileSetAtlasSource_4d7sh")
 sources/3 = SubResource("TileSetAtlasSource_ir8iy")
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1fgqo"]
-radius = 31.015676
+radius = 48.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_flf07"]
+atlas = ExtResource("11_d2bti")
+region = Rect2(0, 0, 1280, 720)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k73cj"]
+atlas = ExtResource("12_ta5nu")
+region = Rect2(0, 0, 1280, 720)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hqns4"]
 atlas = ExtResource("9_ir8iy")
@@ -3947,6 +3957,22 @@ region = Rect2(1280, 0, 1280, 720)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_3e7v3"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_flf07")
+}],
+"loop": 1,
+"name": &"LHand",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k73cj")
+}],
+"loop": 1,
+"name": &"RHand",
+"speed": 5.0
+}, {
 "frames": [{
 "duration": 4.0,
 "texture": SubResource("AtlasTexture_hqns4")
@@ -4016,8 +4042,8 @@ script = ExtResource("1_epypp")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Char" unique_id=1882365185]
 z_index = 100
-position = Vector2(-1.9073486e-06, 0)
-scale = Vector2(0.21321952, 0.21321948)
+position = Vector2(116.667015, -36.822395)
+scale = Vector2(0.56688994, 0.5668898)
 sprite_frames = ExtResource("2_0e48y")
 animation = &"Throw-Torso"
 frame_progress = 0.33157343
@@ -4090,10 +4116,38 @@ position = Vector2(0, 3.5762787e-07)
 shape = SubResource("CircleShape2D_1fgqo")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Torsoonfloor" unique_id=341099961]
-position = Vector2(-5.4359436e-05, 3.5762787e-07)
-scale = Vector2(0.24345875, 0.24345875)
+position = Vector2(1.5258789e-05, 7.6293945e-06)
+scale = Vector2(0.29702094, 0.29702094)
 sprite_frames = SubResource("SpriteFrames_3e7v3")
 animation = &"Torso-onfloor-idle"
+
+[node name="Lhand" type="Area2D" parent="." unique_id=1987908804]
+position = Vector2(404, -362.85352)
+script = ExtResource("8_4d7sh")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lhand" unique_id=1379193693]
+position = Vector2(0, 3.5762787e-07)
+shape = SubResource("CircleShape2D_1fgqo")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Lhand" unique_id=489654253]
+position = Vector2(3.8146973e-06, 0.9860134)
+scale = Vector2(0.29975986, 0.29975986)
+sprite_frames = SubResource("SpriteFrames_3e7v3")
+animation = &"LHand"
+
+[node name="Rhand" type="Area2D" parent="." unique_id=2014089278]
+position = Vector2(592, -363.83954)
+script = ExtResource("8_4d7sh")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rhand" unique_id=1659436143]
+position = Vector2(0, 3.5762787e-07)
+shape = SubResource("CircleShape2D_1fgqo")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Rhand" unique_id=895210081]
+position = Vector2(0.99998474, 4.053116e-05)
+scale = Vector2(0.32413515, 0.31695467)
+sprite_frames = SubResource("SpriteFrames_3e7v3")
+animation = &"RHand"
 
 [node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1446567829]
 
@@ -4176,3 +4230,5 @@ text = "Heal
 "
 
 [connection signal="body_entered" from="Torsoonfloor" to="Char" method="_on_torsoonfloor_body_entered"]
+[connection signal="body_entered" from="Lhand" to="Char" method="_on_lhand_body_entered"]
+[connection signal="body_entered" from="Rhand" to="Char" method="_on_rhand_body_entered"]
