@@ -1,6 +1,10 @@
 [gd_resource type="TileSet" format=3 uid="uid://d1hrtq73ysprw"]
 
 [ext_resource type="Texture2D" uid="uid://d20or68mmp3n7" path="res://Assets/Sprites/Wall/wall_terrain.png" id="1_5p5iv"]
+[ext_resource type="Texture2D" uid="uid://dmu72c20nayal" path="res://Assets/Sprites/Wall/wall_block.png" id="2_k6xcf"]
+[ext_resource type="Texture2D" uid="uid://dxje1qb4tqihb" path="res://Assets/Sprites/Wall/sheet copy 8.png" id="3_vy5ln"]
+[ext_resource type="Texture2D" uid="uid://cjgyrjd1fajgw" path="res://Assets/Sprites/Wall/sheet copy 9.png" id="4_6u0ct"]
+[ext_resource type="Texture2D" uid="uid://xfhxpm4s3kig" path="res://Assets/Sprites/Floor/Ekran Resmi 2026-12-10 19.23.11.png" id="5_vy5ln"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_j0koe"]
 texture = ExtResource("1_5p5iv")
@@ -335,9 +339,32 @@ texture_region_size = Vector2i(720, 720)
 6:5/0/terrains_peering_bit/top_side = 0
 6:5/0/terrains_peering_bit/top_right_corner = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_o8re6"]
+texture = ExtResource("2_k6xcf")
+texture_region_size = Vector2i(720, 720)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4fdf8"]
+texture = ExtResource("3_vy5ln")
+texture_region_size = Vector2i(720, 720)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bb8i6"]
+texture = ExtResource("4_6u0ct")
+texture_region_size = Vector2i(720, 720)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6u0ct"]
+texture = ExtResource("5_vy5ln")
+texture_region_size = Vector2i(720, 720)
+
 [resource]
 tile_size = Vector2i(720, 720)
 terrain_set_0/mode = 0
 terrain_set_0/terrain_0/name = "Walls"
 terrain_set_0/terrain_0/color = Color(0.55, 0.12, 0.12, 1)
 sources/0 = SubResource("TileSetAtlasSource_j0koe")
+sources/1 = SubResource("TileSetAtlasSource_o8re6")
+sources/2 = SubResource("TileSetAtlasSource_4fdf8")
+sources/3 = SubResource("TileSetAtlasSource_bb8i6")
+sources/4 = SubResource("TileSetAtlasSource_6u0ct")
