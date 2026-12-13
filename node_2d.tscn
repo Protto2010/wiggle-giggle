@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://df70loomeut4q" path="res://Assets/Sprites/pickups/sheet copy 2.png" id="9_ir8iy"]
 [ext_resource type="Script" uid="uid://do72yqx4b0cw3" path="res://Assets/Scripts/health.gd" id="10_health"]
 [ext_resource type="Texture2D" uid="uid://dwy25dtx14onk" path="res://Assets/Sprites/Hearts/full_heart.png" id="11_heart"]
+[ext_resource type="Script" uid="uid://8c61l1sbpcsp" path="res://Assets/Scripts/roomgenattempt.gd" id="14_nr8wp"]
 
 [sub_resource type="GDScript" id="GDScript_0e48y"]
 script/source = "extends AnimatedSprite2D
@@ -4174,5 +4175,9 @@ offset_right = 334.0
 offset_bottom = 308.0
 text = "Heal
 "
+
+[node name="Node2D" type="Node2D" parent="." unique_id=473225776]
+position = Vector2(2209, 521.6019)
+script = ExtResource("14_nr8wp")
 
 [connection signal="body_entered" from="Torsoonfloor" to="Char" method="_on_torsoonfloor_body_entered"]

@@ -3,8 +3,8 @@ extends Marker2D
 const Shieldbot:=preload("res://Shieldbot.tscn")
 const Cylinderbot:=preload("res://Cylinderbot.tscn")
 
-var additionalEmult:float=0 #change ts with floor
-var enemymult:float=randf()+additionalEmult
+var additionalEmult:int=0 #change ts with floor
+var enemymult:float=randf()+additionalEmult*0.1
 func _ready() -> void:
 	var scene: PackedScene = Shieldbot if randi_range(1, 2) == 1 else Cylinderbot
 	if enemymult>=0.5:
