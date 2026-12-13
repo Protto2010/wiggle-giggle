@@ -25,6 +25,7 @@ var throwing:bool=false
 @onready var Head: AnimatedSprite2D = $"AnimatedSprite2D"
 @onready var Torsohead: Area2D = $"../Torsoonfloor"
 func _ready() -> void:
+	add_to_group("player")
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 
 func _animator() -> void:
