@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://dh14sq1cdsawm" path="res://Assets/Scripts/enemyspawner.gd" id="3_byj71"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8o8kq"]
-size = Vector2(63.5, 334.375)
+size = Vector2(63.5, 730)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7bihl"]
 size = Vector2(77, 739)
@@ -14,16 +14,13 @@ size = Vector2(77, 739)
 size = Vector2(1176, 73)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dk8ry"]
-size = Vector2(784, 70)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_y5hfr"]
-size = Vector2(225, 75)
+size = Vector2(1171, 70)
 
 [node name="Bossroom" type="Node2D" unique_id=1102055282]
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1913728481]
-scale = Vector2(-0.16, -0.16)
-tile_map_data = PackedByteArray("AAAFAAMAAAAAAAMAAAAFAP7/AAAEAAIAAAAFAP3/AAAFAAIAAAAFAPz/AAAEAAEAAAAEAAMAAAADAAEAAAAEAPz/AAADAAEAAAADAAMAAAADAAEAAAADAPz/AAAEAAIAAAACAAMAAAADAAEAAAABAAMAAAADAAEAAAABAPz/AAAAAAMAAAAAAAMAAAADAAEAAAAAAPz/AAADAAEAAAD//wMAAAADAAEAAAD///z/AAADAAEAAAD+/wMAAAADAAEAAAD+//z/AAADAAEAAAD9/wMAAAADAAEAAAD9//z/AAADAAEAAAD8/wMAAAADAAEAAAD8//z/AAADAAEAAAD7/wMAAAADAAEAAAD7//z/AAADAAEAAAD6/wMAAAAEAAIAAAD6/wIAAAAFAAIAAAD6/wEAAAAFAAIAAAD6/wAAAAAFAAIAAAD6////AAAFAAIAAAD6//7/AAAFAAIAAAD6//3/AAAFAAIAAAD6//z/AAAGAAAAAAAFAAAAAAAGAAAAAAAGAAAAAAAHAAAAAAAGAP7/AAAHAAAAAAADAPv/AAAFAAAAAAABAPv/AAAFAAAAAAAFAAIAAAAFAAIAAAAFAAEAAAAFAAIAAAA=")
+scale = Vector2(-1.1072001, -1.1072001)
+tile_map_data = PackedByteArray("AAAFAAMAAAAAAAMAAAAFAP7/AAAFAAIAAAAFAP3/AAAFAAIAAAAFAPz/AAAEAAEAAAAEAAMAAAADAAEAAAAEAPz/AAADAAEAAAADAAMAAAADAAEAAAADAPz/AAABAAMAAAACAAMAAAADAAEAAAABAAMAAAADAAEAAAABAPz/AAABAAMAAAAAAAMAAAADAAEAAAAAAPz/AAADAAEAAAD//wMAAAADAAEAAAD///z/AAADAAEAAAD+/wMAAAADAAEAAAD+//z/AAADAAEAAAD9/wMAAAADAAEAAAD9//z/AAADAAEAAAD8/wMAAAADAAEAAAD8//z/AAADAAEAAAD7/wMAAAADAAEAAAD7//z/AAADAAEAAAD6/wMAAAAEAAIAAAD6/wIAAAAFAAIAAAD6/wEAAAAFAAIAAAD6/wAAAAAFAAIAAAD6////AAAFAAIAAAD6//7/AAAFAAIAAAD6//3/AAAFAAIAAAD6//z/AAAGAAAAAAAFAAAAAAAFAAIAAAAFAAIAAAAFAAIAAAAFAAEAAAAFAAIAAAACAPz/AAADAAEAAAAFAP//AAAFAAIAAAA=")
 tile_set = ExtResource("1_sfg7l")
 
 [node name="Floor" type="Sprite2D" parent="." unique_id=425013503]
@@ -31,19 +28,16 @@ modulate = Color(0.5211406, 0.5211406, 0.5211405, 1)
 z_index = -1
 texture_repeat = 2
 position = Vector2(1.0000002, 3.8146973e-05)
-scale = Vector2(0.16, 0.16)
+scale = Vector2(1.1072001, 1.1072001)
 texture = ExtResource("2_02kck")
 region_enabled = true
 region_rect = Rect2(0, 0, 7287.5, 4497.9)
 
 [node name="Wallcoliders" type="StaticBody2D" parent="." unique_id=1551949129]
+scale = Vector2(6.920001, 6.920001)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Wallcoliders" unique_id=19421221]
-position = Vector2(-617, -181)
-shape = SubResource("RectangleShape2D_8o8kq")
-
-[node name="CollisionShape2D2" type="CollisionShape2D" parent="Wallcoliders" unique_id=988814859]
-position = Vector2(-615, 289.8125)
+position = Vector2(-614, -2)
 shape = SubResource("RectangleShape2D_8o8kq")
 
 [node name="CollisionShape2D3" type="CollisionShape2D" parent="Wallcoliders" unique_id=1595966453]
@@ -55,19 +49,9 @@ position = Vector2(-3, -395.5)
 shape = SubResource("RectangleShape2D_3h7oq")
 
 [node name="CollisionShape2D5" type="CollisionShape2D" parent="Wallcoliders" unique_id=379154089]
-position = Vector2(193, 395)
+position = Vector2(-0.5, 395)
 shape = SubResource("RectangleShape2D_dk8ry")
 
-[node name="CollisionShape2D6" type="CollisionShape2D" parent="Wallcoliders" unique_id=1755948297]
-position = Vector2(-467.5, 397.5)
-shape = SubResource("RectangleShape2D_y5hfr")
-
 [node name="Enemyspawner" type="Marker2D" parent="." unique_id=556341429]
-position = Vector2(-498, 296)
+scale = Vector2(6.920001, 6.920001)
 script = ExtResource("3_byj71")
-
-[node name="Roomconnectionleft" type="Marker2D" parent="." unique_id=1475929411]
-position = Vector2(-701, 50)
-
-[node name="Roomconnectiondown" type="Marker2D" parent="." unique_id=1971167382]
-position = Vector2(-287, 476)
