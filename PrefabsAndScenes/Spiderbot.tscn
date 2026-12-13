@@ -1,16 +1,33 @@
 [gd_scene format=3 uid="uid://xbpkgyys41jw"]
 
 [ext_resource type="Script" uid="uid://cafu383d6e6je" path="res://Assets/Scripts/Spideybot.gd" id="1_sjmic"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Enemy/Spiderbot/frame_1.png" id="tex_1"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Enemy/Spiderbot/frame_2.png" id="tex_2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Enemy/Spiderbot/frame_3.png" id="tex_3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Enemy/Spiderbot/frame_4.png" id="tex_4"]
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_kj6e2"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_bot"]
 animations = [{
-"frames": [],
-"loop": 1,
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("tex_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tex_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tex_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tex_4")
+}],
+"loop": true,
 "name": &"walk",
-"speed": 5.0
+"speed": 8.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h8ol6"]
+size = Vector2(247.2, 210.7)
 
 [node name="Spideybot" type="CharacterBody2D" unique_id=845409176]
 script = ExtResource("1_sjmic")
@@ -18,9 +35,10 @@ health = 8
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=207532418]
 z_index = 1
-scale = Vector2(0.10833331, 0.10856663)
-sprite_frames = SubResource("SpriteFrames_kj6e2")
+scale = Vector2(0.6, 0.6)
+sprite_frames = SubResource("SpriteFrames_bot")
 animation = &"walk"
+autoplay = "walk"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1282332932]
 shape = SubResource("RectangleShape2D_h8ol6")

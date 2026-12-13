@@ -10,11 +10,15 @@ config_version=5
 
 [application]
 
-config/name="Game Jam"
-run/main_scene="uid://b5myhbv8ntedf"
+config/name="Wiggle Giggle"
+run/main_scene="uid://nwbr6s4dk4vf"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.02881659, 0.15923163, 0.19423825, 1)
 config/icon="res://icon.svg"
+
+[autoload]
+
+Music="*res://Assets/Scripts/music.gd"
 
 [display]
 

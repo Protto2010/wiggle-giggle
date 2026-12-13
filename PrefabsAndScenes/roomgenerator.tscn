@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bxfwufakr73wb"]
 
-[ext_resource type="Script" uid="uid://8c61l1sbpcsp" path="res://Assets/Scripts/roomgenattempt.gd" id="1_dj1p3"]
+[ext_resource type="Script" path="res://Assets/Scripts/isaac_rooms.gd" id="1_dj1p3"]
 
 [node name="Roomgenerator" type="Node2D" unique_id=766276217]
 script = ExtResource("1_dj1p3")

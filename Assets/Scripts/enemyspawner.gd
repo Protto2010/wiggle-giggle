@@ -1,35 +1,31 @@
 extends Marker2D
+## An enemy spawn point. The room decides how many enemies come out
+## (enemies_to_spawn below) and asks spawners to make them.
 
-const Shieldbot:=preload("res://PrefabsAndScenes/Shieldbot.tscn")
-const Cylinderbot:=preload("res://PrefabsAndScenes/Cylinderbot.tscn")
+const Shieldbot := preload("res://PrefabsAndScenes/Shieldbot.tscn")
+const Cylinderbot := preload("res://PrefabsAndScenes/Cylinderbot.tscn")
+const ENEMIES: Array[PackedScene] = [Shieldbot, Cylinderbot]   # Spiderbot is boss-only
 
-var additionalEmult:int=0 #change ts with floor
-var enemymult:float=randf()+additionalEmult*0.1
-var spawned := false
+## The spawn equation from the whiteboard:
+##   y = (1 + EnemySpawnMult) * (x - (x - FloorNo)) + MissingPlayerHP / (6 - BodyPartsOwned)
+## x = number of enemy spawners in the room, y = enemies to spawn (rounded).
+## Note x - (x - FloorNo) is just FloorNo, so x cancels out as written.
+## MissingPlayerHP is in half hearts. 6 - BodyPartsOwned is kept at least 1 so
+## owning every part can't divide by zero.
+static func enemies_to_spawn(x: int, floor_no: int, enemy_spawn_mult: float, missing_hp: int, body_parts_owned: int) -> int:
+	var y := (1.0 + enemy_spawn_mult) * (x - (x - floor_no)) + float(missing_hp) / maxf(1.0, 6.0 - body_parts_owned)
+	return maxi(0, roundi(y))
 
-# Called by the room generator when the player walks into this spawner's room.
+## Spawns one random enemy here, as a child of `host`. Returns it.
+func spawn_enemy(host: Node) -> Node2D:
+	var enemy := ENEMIES.pick_random().instantiate() as Node2D
+	host.add_child(enemy)
+	enemy.global_position = global_position
+	return enemy
+
+## Old rooms call spawn() on their spawners: still works, one enemy each.
 func spawn() -> void:
-	if spawned:
-		return
-	spawned = true
-	# more enemies on later floors: the room generator knows which floor this is
-	var generator := get_parent().get_parent()
-	if generator and "floor_number" in generator:
-		additionalEmult = generator.floor_number - 1
-		enemymult = randf() + additionalEmult * 0.1
-	if enemymult < 0.5:
-		return   # no enemy from this spawner this time
-
-	var enemyRand := randi_range(1, 2)   # 1 or 2 (both ends included). Spiderbot is boss-room only, not spawned here
-	var scene: PackedScene
-	match enemyRand:
-		1: scene = Shieldbot
-		2: scene = Cylinderbot
-
-	var enemy := scene.instantiate() as CharacterBody2D
-	# add it next to the room, not inside it: rooms can be flipped, which would mirror the enemy
-	var host := get_parent().get_parent() as Node2D
+	var host: Node = get_parent().get_parent()
 	if host == null:
 		host = get_tree().current_scene
-	enemy.position = host.to_local(global_position)
-	host.add_child.call_deferred(enemy)
+	spawn_enemy.call_deferred(host)

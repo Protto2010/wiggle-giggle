@@ -1,20 +1,33 @@
 [gd_scene format=3 uid="uid://c8tu3frfrtenn"]
 
 [ext_resource type="Script" uid="uid://d168nledjikox" path="res://Assets/Scripts/Shieldbot.gd" id="1_gms6a"]
-[ext_resource type="Texture2D" uid="uid://cpr7qwt44i87s" path="res://Assets/Sprites/Wall/frame_00001.png" id="2_yuvkc"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Enemy/Shieldbot/frame_1.png" id="tex_1"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Enemy/Shieldbot/frame_2.png" id="tex_2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Enemy/Shieldbot/frame_3.png" id="tex_3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Enemy/Shieldbot/frame_4.png" id="tex_4"]
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_u5ypl"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_bot"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("2_yuvkc")
+"texture": ExtResource("tex_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tex_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tex_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("tex_4")
 }],
-"loop": 1,
-"name": &"default",
-"speed": 5.0
+"loop": true,
+"name": &"walk",
+"speed": 6.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5ad04"]
+size = Vector2(106.6, 72.1)
 
 [node name="Shieldbot" type="CharacterBody2D" unique_id=298600601]
 script = ExtResource("1_gms6a")
@@ -22,8 +35,10 @@ health = 3
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1122682705]
 z_index = 1
-scale = Vector2(0.10833331, 0.10856663)
-sprite_frames = SubResource("SpriteFrames_u5ypl")
+scale = Vector2(0.28, 0.28)
+sprite_frames = SubResource("SpriteFrames_bot")
+animation = &"walk"
+autoplay = "walk"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=441649082]
 shape = SubResource("RectangleShape2D_5ad04")

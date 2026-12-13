@@ -56,8 +56,7 @@ func _play(anim: StringName) -> void:
 func _animator() -> void:
 	var move_speed := velocity.length()
 	if move_speed < 20.0:
-		Sprite.speed_scale = 1.0
-		_play("Wiggle-Idle")
+		Sprite.pause()   # standing still: hold the current frame
 		return
 	Sprite.speed_scale = clampf(move_speed / speed, ANIM_MIN_SCALE, ANIM_MAX_SCALE)
 	if absf(velocity.x) > absf(velocity.y):

@@ -24,6 +24,61 @@ func _ready() -> void:
 	add_to_group("enemy")
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 
+# ---- keeps away from walls: looks around with rays and pushes off the close ones
+const WALL_LOOK := 450.0      # how far it "sees" walls
+const WALL_PUSH := 1.6        # how strongly walls push compared to where it wants to go
+const RAY_DIRS := 12
+
+func _wall_push() -> Vector2:
+	var space := get_world_2d().direct_space_state
+	var push := Vector2.ZERO
+	for i in RAY_DIRS:
+		var dir := Vector2.from_angle(TAU * i / RAY_DIRS)
+		var q := PhysicsRayQueryParameters2D.create(global_position, global_position + dir * WALL_LOOK)
+		q.exclude = [get_rid()]
+		var hit := space.intersect_ray(q)
+		if hit and hit.collider is StaticBody2D:
+			var closeness := 1.0 - global_position.distance_to(hit.position) / WALL_LOOK
+			push -= dir * closeness * closeness
+	return push
+
+# distance to the nearest wall from a point (WALL_LOOK if none in sight)
+func _clearance(p: Vector2) -> float:
+	var space := get_world_2d().direct_space_state
+	var best := WALL_LOOK
+	for i in 8:
+		var q := PhysicsRayQueryParameters2D.create(p, p + Vector2.from_angle(TAU * i / 8) * WALL_LOOK)
+		q.exclude = [get_rid()]
+		var hit := space.intersect_ray(q)
+		if hit and hit.collider is StaticBody2D:
+			best = minf(best, p.distance_to(hit.position))
+	return best
+
+# where it wants to go, bent away from nearby walls
+func _steer(direction: Vector2) -> Vector2:
+	var d := direction + _wall_push() * WALL_PUSH
+	return d.normalized() if d.length() > 0.01 else direction
+
+# ---- spawns Cylinderbots every few seconds, up to MAX_MINIONS alive at once
+const Cylinderbot := preload("res://PrefabsAndScenes/Cylinderbot.tscn")
+const MAX_MINIONS := 3
+const MINION_DELAY := Vector2(6.0, 10.0)   # seconds between spawns (random in this range)
+var minion_timer := randf_range(3.0, 5.0)
+var minions: Array[Node2D] = []
+
+func _spawn_minion(delta: float) -> void:
+	minion_timer -= delta
+	if minion_timer > 0.0:
+		return
+	minion_timer = randf_range(MINION_DELAY.x, MINION_DELAY.y)
+	minions = minions.filter(func(m): return is_instance_valid(m))
+	if minions.size() >= MAX_MINIONS:
+		return
+	var bot := Cylinderbot.instantiate() as Node2D
+	get_parent().add_child(bot)
+	bot.global_position = global_position + Vector2.from_angle(randf() * TAU) * 150.0
+	minions.append(bot)
+
 # animation playback speed follows movement speed:
 # moving at `speed` (normal walk) = 1x, slower = slower, sprinting = faster,
 # clamped so it never crawls or blurs into a flicker
@@ -38,8 +93,7 @@ func _play(anim: StringName) -> void:
 func _animator() -> void:
 	var move_speed := velocity.length()
 	if move_speed < 20.0:
-		SpiderSprite.speed_scale = 1.0
-		_play("Wiggle-Idle")
+		SpiderSprite.pause()   # standing still: hold the current frame
 		return
 	SpiderSprite.speed_scale = clampf(move_speed / speed, ANIM_MIN_SCALE, ANIM_MAX_SCALE)
 	if absf(velocity.x) > absf(velocity.y):
@@ -93,11 +147,18 @@ func _physics_process(delta: float) -> void:
 	if timer <= 0:
 		timer = delay
 		var away_angle: float = (global_position-Charpos).angle()
-		pos = Charpos + Vector2.from_angle(away_angle + randf_range(-PI/3,PI/3)) * randf_range(650,850)
+		# try a few spots and keep the one farthest from any wall
+		var best_clear := -1.0
+		for i in 5:
+			var p := Charpos + Vector2.from_angle(away_angle + randf_range(-PI/3,PI/3)) * randf_range(650,850)
+			var c := _clearance(p)
+			if c > best_clear:
+				best_clear = c
+				pos = p
 
 	#----------------#
 	if radius < 850 and stage==1: #dont forget the phases
-		var direction := ((pos-global_position).normalized())
+		var direction := _steer((pos-global_position).normalized())
 		var accel := ACCEL
 		if direction.dot(velocity.normalized()) < 0.9:
 			accel=TURN_ACCEL
@@ -105,9 +166,17 @@ func _physics_process(delta: float) -> void:
 		if velocity.length() > speed:
 			velocity = velocity.move_toward(velocity.normalized() * speed, BRAKE * delta)
 	elif radius>1000 and stage==1:
-		var direction := ((Charpos-global_position).normalized())
+		var direction := _steer((Charpos-global_position).normalized())
 		velocity = velocity.move_toward(direction * SPRINT_SPEED, ACCEL * 2 * delta)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, BRAKE * delta)
 	move_and_slide()
 	_animator()
+	_spawn_minion(delta)
+
+
+# beating the boss ends the game
+const ENDING_SCENE := "res://PrefabsAndScenes/Scenes/Ending.tscn"
+func die() -> void:
+	get_tree().change_scene_to_file.call_deferred(ENDING_SCENE)
+	queue_free()

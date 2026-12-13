@@ -1,26 +1,72 @@
 [gd_scene format=3 uid="uid://nwbr6s4dk4vf"]
 
-[node name="MainMenu" type="Node2D" unique_id=492937316]
+[ext_resource type="Script" uid="uid://ebu5vj233crf" path="res://Assets/Scripts/main_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Menu/cover.jpg" id="2_cover"]
 
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=466247293]
-
-[node name="Control" type="Control" parent="CanvasLayer" unique_id=1418811248]
+[node name="MainMenu" type="Control" unique_id=245152705]
 layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
 
-[node name="Panel" type="Panel" parent="CanvasLayer/Control" unique_id=1622637399]
-layout_mode = 0
-offset_right = 1149.0
-offset_bottom = 649.0
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.17, 0.08, 0.09, 1)
 
-[node name="Start game" type="Button" parent="CanvasLayer/Control/Panel" unique_id=1423248756]
-layout_mode = 0
-offset_left = 30.0
-offset_top = 43.0
-offset_right = 366.0
-offset_bottom = 139.0
+[node name="Cover" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_cover")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Center" type="MarginContainer" parent="." unique_id=1095640690]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -340.0
+offset_right = 520.0
+grow_vertical = 0
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_bottom = 48
+
+[node name="VBox" type="VBoxContainer" parent="Center" unique_id=1831258899]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Center/VBox" unique_id=227853730]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 18
+theme_override_font_sizes/font_size = 72
+text = "Wiggle Giggle"
+horizontal_alignment = 1
+
+[node name="StartButton" type="Button" parent="Center/VBox" unique_id=596889692]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 72)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
 text = "Start game"
-autowrap_mode = 1
-clip_text = true
+
+[node name="QuitButton" type="Button" parent="Center/VBox" unique_id=1537726818]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 72)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Quit"
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=893007685]

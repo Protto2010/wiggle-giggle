@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" uid="uid://c1j3j2xbim6dt" path="res://Assets/Animations/Hands.tres" id="1_hands"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hand"]
+radius = 48.0
+
+[node name="Lhand" type="Area2D" groups=["lhand"]]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_hand")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.3, 0.3)
+sprite_frames = ExtResource("1_hands")
+animation = &"LHand"
